@@ -36,6 +36,7 @@ import json
 import os
 import pathlib
 import re
+import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 INVENTORY = ROOT / 'inventory.json'
@@ -428,21 +429,50 @@ PRUNE = {'node_modules', '.git', '.venv', 'venv', '__pycache__', 'dist', 'build'
          'site-packages', '.mypy_cache', '.pytest_cache'}
 
 
+def tracked_paths(base):
+    """The files git tracks, or None when the root is not inside a work tree.
+
+    A file the repository never committed is not the repo's prose. A vendored
+    third-party checkout, a capture directory or build output that sits on one
+    machine must not change the gate's number. A file the repository did commit
+    inside that same tree is still judged, because the repo authored it.
+    """
+    try:
+        top = subprocess.run(['git', '-C', str(base), 'rev-parse', '--show-toplevel'],
+                             capture_output=True, text=True, timeout=30)
+        if top.returncode != 0:
+            return None
+        top_path = pathlib.Path(top.stdout.strip())
+        listing = subprocess.run(['git', '-C', str(top_path), 'ls-files', '-z'],
+                                 capture_output=True, timeout=120)
+        if listing.returncode != 0:
+            return None
+        names = listing.stdout.decode('utf-8', 'replace').split('\x00')
+        return {(top_path / name).resolve() for name in names if name}
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
 def project_files(root):
     """Prose surfaces, not build output, dependency trees or run logs.
 
     os.walk prunes the directory names in place, so a dependency tree is never
     entered at all.  rglob would recurse through it and filter afterwards, which
-    is the difference between seconds and minutes on a large project.
+    is the difference between seconds and minutes on a large project.  Inside a
+    git work tree, only tracked files are candidates.
     """
     base = pathlib.Path(root)
     if not base.exists():
         return
+    tracked = tracked_paths(base)
     for current, dirnames, filenames in os.walk(base):
         dirnames[:] = [name for name in dirnames if name.lower() not in PRUNE]
         for name in filenames:
             if pathlib.Path(name).suffix.lower() in TEXT_SUFFIXES:
-                yield pathlib.Path(current) / name
+                path = pathlib.Path(current) / name
+                if tracked is not None and path.resolve() not in tracked:
+                    continue
+                yield path
 
 
 def scan_project(root, floor=1):
