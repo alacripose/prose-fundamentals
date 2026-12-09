@@ -75,6 +75,10 @@ CODE_SPAN = re.compile(r'`[^`]*`')
 EM_DASHES = (chr(8212), chr(8211))
 PAIRS = (('(', ')'), ('[', ']'), ('{', '}'))
 REPEAT = re.compile("[A-Za-z0-9']+")
+# A repeated word is a word read twice in a row. The old check compared adjacent
+# tokens after punctuation had been thrown away, so `19/19` and `keys. keys/`
+# were refused as if a person had said the word twice.
+REPEAT_PAIR = re.compile(r"\b([A-Za-z]{2,})\s+\1\b", re.I)
 TOKEN = re.compile('[A-Za-z]+[0-9][A-Za-z0-9]*')
 
 # Family-defined terms, from portal-shell/tools/prose-vocabulary.json
@@ -119,8 +123,14 @@ SPACING = re.compile(r' {2,}| [,.;:!?]')
 SENTENCE_SPLIT = re.compile(r'(?<=[.!?])\s+')
 
 
-def read_aloud(text):
+def read_aloud(text, is_copy=True):
     """The read-aloud detector: one issue per rule per string, prose only.
+
+    The token rule runs on UI copy only. The family settled this on 2026-12-01
+    (civilian-restore/logs/authority/2026-12-01-read-aloud-fundamental-installed.jsonl):
+    "the token fault applies to UI copy only because product names such as CSDK13 are
+    legitimate in docs". A document may name a version, a file extension or a lane id;
+    a label the owner reads on a surface may not.
 
     A code span becomes the word code, which is one atomic token, so a rule never
     sees the spacing a stripped span would leave behind.  A string shorter than
@@ -130,7 +140,7 @@ def read_aloud(text):
     prepared = CODE_SPAN.sub('code', text)
     words = REPEAT.findall(prepared)
     if len(words) < 3:
-        match = first_token(prepared)
+        match = first_token(prepared) if is_copy else None
         return [{'code': 'read-aloud: token', 'detail': match.group(0)}] if match else []
     issues, seen = [], set()
 
@@ -139,10 +149,9 @@ def read_aloud(text):
             seen.add(code)
             issues.append({'code': code, 'detail': detail})
 
-    for index in range(1, len(words)):
-        now, before = words[index].lower(), words[index - 1].lower()
-        if now == before and len(now) > 1 and now != 'code':
-            add('read-aloud: repeated-word', words[index])
+    for match in REPEAT_PAIR.finditer(prepared):
+        if match.group(1).lower() != 'code':
+            add('read-aloud: repeated-word', match.group(1))
     for opener, closer in PAIRS:
         if prepared.count(opener) != prepared.count(closer):
             add('read-aloud: unbalanced', opener + closer)
@@ -152,7 +161,7 @@ def read_aloud(text):
     match = SPACING.search(prepared)
     if match:
         add('read-aloud: spacing', repr(match.group(0)))
-    match = first_token(prepared)
+    match = first_token(prepared) if is_copy else None
     if match:
         add('read-aloud: token', match.group(0))
     return issues
@@ -225,6 +234,10 @@ def json_strings(path):
 
 FIXTURE_BEGIN = '**family-permanent-fixture:begin**'
 FIXTURE_END = '**family-permanent-fixture:end**'
+# The audit block is generated from the canonical record and compared line by line, for the
+# same reason as the fixture: it is structure the family keeps identical in every project.
+AUDIT_BEGIN = '**family-project-audit:begin**'
+AUDIT_END = '**family-project-audit:end**'
 
 
 def markdown_lines(path):
@@ -255,14 +268,35 @@ def markdown_lines(path):
             fenced = not fenced
             flush()
             continue
-        if fenced or not line:
+        if fenced:
             continue
-        if line.startswith(FIXTURE_BEGIN):
+        if not line:
+            # A blank line ends a paragraph. Without this flush the gate joined every
+            # line of a document into one paragraph, so a real paragraph break was
+            # invisible to the paragraph budget.
+            flush()
+            continue
+        if line.startswith('>'):
+            # A quoted owner instruction is exempt. The family recorded this on 2026-12-01
+            # (civilian-restore/logs/authority/2026-12-01-read-aloud-fundamental-installed.jsonl:
+            # "a quoted owner instruction is exempt"). The owner's words are evidence, not
+            # copy, so they are not edited to fit a budget. Only the quoted lines are
+            # skipped: a line of the project's own text beside a quote is still checked.
+            flush()
+            continue
+        if line.startswith(FIXTURE_BEGIN) or line.startswith(AUDIT_BEGIN):
+            # The authority row of 2026-12-01 says these generated blocks are
+            # structure, not prose, so both gates skip them. Measuring them line
+            # by line refused the family's own register (`stage=held`, `19/19`).
             flush()
             fixture = True
-        elif line.startswith(FIXTURE_END):
+            continue
+        if line.startswith(FIXTURE_END) or line.startswith(AUDIT_END):
             flush()
             fixture = False
+            continue
+        if fixture:
+            continue
         if line.startswith('|'):
             flush()
             for cell in line.strip('|').split('|'):
@@ -287,8 +321,6 @@ def markdown_lines(path):
         if not block:
             start = number
         block.append(cleaned)
-        if fixture:
-            flush()
     flush()
     return out
 
@@ -337,7 +369,7 @@ def check_text(number, raw_text, is_copy):
         words = len(text.split())
         if words > MAX_UI_WORDS or len(text) > MAX_UI_CHARS:
             findings.append((number, 'ui-budget %dw/%dc' % (words, len(text)), text[:70]))
-    for issue in read_aloud(text):
+    for issue in read_aloud(text, is_copy):
         findings.append((number, issue['code'], issue['detail']))
     return findings
 
@@ -572,7 +604,9 @@ def selftest():
     codes = {code.split(' ')[0] for _, code, _ in html_hits + md_hits}
     rewritten = rewrite('One clause here' + chr(8212) + 'another; third')
     banned = check_text(1, 'This is really very robust and seamless and powerful.', False)
-    label = [code for _, code, _ in check_text(1, 'CSDK13', False)]
+    # A label is copy, so the token rule runs on it. The family settled on 2026-12-01 that
+    # the token fault applies to UI copy only, so this fixture is checked as copy.
+    label = [code for _, code, _ in check_text(1, 'CSDK13', True)]
     banned_codes = [code for _, code, _ in banned]
     leftover = control_bytes()
     state = 'pass' if ('ui-budget' in codes and 'sentence-budget' in codes
