@@ -78,32 +78,34 @@ REPEAT = re.compile("[A-Za-z0-9']+")
 TOKEN = re.compile('[A-Za-z]+[0-9][A-Za-z0-9]*')
 
 # Family-defined terms, from portal-shell/tools/prose-vocabulary.json
-# (schema popit.prose-vocabulary/1, sha256 b3afcdc1e6edc768c525fa8b299a47a4b02c9fa5141d1be86f3db28584a950b3). The family owns these words, so the
+# (schema popit.prose-vocabulary/1, sha256 a818b3fecd1ca5cb10afac56a4eb281debd5b7958a68eeff726ca7b37bccbdbb). The family owns these words, so the
 # token rule accepts them: a term the family defines is not invented jargon. Every other
 # token is still refused, which is what keeps the rule strict.
 FAMILY_TERMS = frozenset({
-    'adb', 'addon', 'android', 'animgraph', 'app package', 'app window',
-    'authority', 'base64', 'baseline', 'blake3', 'blender', 'board file',
-    'board support', 'boot', 'boot chain', 'bootloader', 'brass meridian', 'brass-meridian',
-    'bridge', 'citadel', 'civ01', 'codename', 'copy', 'coverage',
-    'cua', 'cua driver', 'deadlock', 'deadlock model forge', 'deadlock-model-forge', 'debian',
-    'deliveries', 'delivery', 'device', 'digest', 'driver', 'ed25519',
-    'envelope', 'evidence', 'family', 'family project', 'fastboot', 'garden',
-    'gate', 'hero', 'heroes', 'http', 'https', 'identity',
-    'image', 'ios', 'iphone', 'jsonl', 'kernel', 'kernelcache',
-    'label', 'labels', 'ledger', 'ledger row', 'lens', 'mako',
-    'manifest', 'mc3', 'model forge', 'mutation', 'mutation record', 'mutations',
-    'nexus', 'package', 'packages', 'partition', 'payload', 'phone',
-    'popit', 'popit shell', 'popit-shell', 'portal shell', 'portal-shell', 'probe',
-    'probes', 'profile', 'prose', 'prose register', 'publisher', 'ratchet',
-    'reborn', 'receipt', 'receipts', 'record', 'records', 'refusal',
-    'refusals', 'requested copy', 'resourcecompiler', 'scout', 'sentence budget', 'settings',
-    'settings package', 'sha256', 'sha256sum', 'shim', 'signature', 'signed',
-    'signing', 'slot', 'soul lens', 'springboard', 'stage', 'stage state',
-    'stage states', 'stage table', 'stages', 'string', 'strings', 'subscription',
-    'sweep', 'sweep.json', 'tls', 'toast', 'transcript', 'two-second rule',
-    'user space', 'userspace', 'utf8', 'voice', 'vpk', 'window',
-    'window audit', 'windows', 'word budget', 'workbench', 'xnu',
+    'adb', 'addon', 'agentmind', 'android', 'animgraph', 'app package',
+    'app window', 'authority', 'base64', 'baseline', 'blake3', 'blender',
+    'board file', 'board support', 'boot', 'boot chain', 'bootloader', 'brass meridian',
+    'brass-meridian', 'bridge', 'citadel', 'civ01', 'codename', 'copy',
+    'coverage', 'cua', 'cua driver', 'deadlock', 'deadlock model forge', 'deadlock-model-forge',
+    'debian', 'deliveries', 'delivery', 'device', 'digest', 'driver',
+    'ed25519', 'envelope', 'evidence', 'family', 'family project', 'fastboot',
+    'garden', 'gate', 'hero', 'heroes', 'http', 'https',
+    'hypergrill', 'identity', 'image', 'ios', 'iphone', 'jsonl',
+    'kernel', 'kernelcache', 'label', 'labels', 'ledger', 'ledger row',
+    'lens', 'mako', 'manifest', 'mc3', 'mineflayer', 'model forge',
+    'mutation', 'mutation record', 'mutations', 'nexus', 'openlock', 'package',
+    'packages', 'partition', 'payload', 'phone', 'popit', 'popit shell',
+    'popit-shell', 'portal shell', 'portal-shell', 'probe', 'probes', 'profile',
+    'prose', 'prose register', 'publisher', 'ratchet', 'reborn', 'receipt',
+    'receipts', 'record', 'records', 'refusal', 'refusals', 'requested copy',
+    'resourcecompiler', 'scout', 'sentence budget', 'settings', 'settings package', 'sha256',
+    'sha256sum', 'shim', 'shploingus', 'signature', 'signed', 'signing',
+    'slot', 'soul lens', 'springboard', 'stage', 'stage state', 'stage states',
+    'stage table', 'stages', 'string', 'strings', 'subscription', 'sweep',
+    'sweep.json', 'tls', 'toast', 'transcript', 'two-second rule', 'user space',
+    'userspace', 'utf8', 'v2', 'v3', 'v4', 'voice',
+    'vpk', 'window', 'window audit', 'windows', 'word budget', 'workbench',
+    'xnu',
 })
 
 
