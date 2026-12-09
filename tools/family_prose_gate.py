@@ -184,13 +184,24 @@ def json_strings(path):
     return out
 
 
+FIXTURE_BEGIN = '**family-permanent-fixture:begin**'
+FIXTURE_END = '**family-permanent-fixture:end**'
+
+
 def markdown_lines(path):
     """Prose paragraphs, with hard wraps joined and structure markers stripped.
 
     A line is not a sentence.  Joining a wrapped block before measuring is what
     lets the sentence and paragraph budgets see the paragraph a reader sees.
+
+    The permanent fixture is the one block that is not a paragraph.  It is
+    line-structured: every project holds the same lines, and the family header
+    check compares them line by line.  A block compared line by line is not one
+    paragraph, so inside the markers each line is measured as its own paragraph.
+    The block is not exempt: a long line inside it is still refused, and every
+    rule still runs over it.
     """
-    out, block, start, fenced = [], [], 0, False
+    out, block, start, fenced, fixture = [], [], 0, False, False
 
     def flush():
         if block:
@@ -207,6 +218,12 @@ def markdown_lines(path):
             continue
         if fenced or not line:
             continue
+        if line.startswith(FIXTURE_BEGIN):
+            flush()
+            fixture = True
+        elif line.startswith(FIXTURE_END):
+            flush()
+            fixture = False
         if line.startswith('|'):
             flush()
             for cell in line.strip('|').split('|'):
@@ -231,6 +248,8 @@ def markdown_lines(path):
         if not block:
             start = number
         block.append(cleaned)
+        if fixture:
+            flush()
     flush()
     return out
 
