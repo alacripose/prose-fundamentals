@@ -1,0 +1,8 @@
+# Run output is not the rule set. The gate writes these, and a commit carries the gate.
+gate-run.json
+gate-run.partial.json
+inventory.json
+inventory.log
+__pycache__/
+*.pyc
+.gitkeep
