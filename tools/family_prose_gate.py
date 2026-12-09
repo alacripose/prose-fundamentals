@@ -79,6 +79,9 @@ REPEAT = re.compile("[A-Za-z0-9']+")
 # tokens after punctuation had been thrown away, so `19/19` and `keys. keys/`
 # were refused as if a person had said the word twice.
 REPEAT_PAIR = re.compile(r"\b([A-Za-z]{2,})\s+\1\b", re.I)
+# Markdown emphasis is formatting, not a symbol a person reads aloud. The gate
+# already stripped `**`; a single `*` around a word was still refused.
+EMPHASIS = re.compile(r'\*([^*\n]+)\*')
 TOKEN = re.compile('[A-Za-z]+[0-9][A-Za-z0-9]*')
 
 # Family-defined terms, from portal-shell/tools/prose-vocabulary.json
@@ -369,7 +372,7 @@ def check_text(number, raw_text, is_copy):
         words = len(text.split())
         if words > MAX_UI_WORDS or len(text) > MAX_UI_CHARS:
             findings.append((number, 'ui-budget %dw/%dc' % (words, len(text)), text[:70]))
-    for issue in read_aloud(text, is_copy):
+    for issue in read_aloud(EMPHASIS.sub(r'\1', text), is_copy):
         findings.append((number, issue['code'], issue['detail']))
     return findings
 
