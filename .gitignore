@@ -6,3 +6,4 @@ inventory.log
 __pycache__/
 *.pyc
 .gitkeep
+gate-fixtures/

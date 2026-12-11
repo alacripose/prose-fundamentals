@@ -36,6 +36,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -72,6 +73,29 @@ BANNED_PHRASES = (
 ).split('|')
 BANNED_RE = re.compile('(?<![A-Za-z0-9_])(' + '|'.join(re.escape(word) for word in BANNED_WORDS) + ')(?![A-Za-z0-9_])')
 VOICE = ('you can', 'lets you', 'use this to', 'this will', 'so you')
+# Meta scaffolding tells the reader about the text instead of the subject. The rule was named
+# in the probe list for a year and had no detector; this is the detector.
+META_RE = re.compile(
+    r'\b(?:this (?:document|section|part|chapter|report|page)|how to read|'
+    r'the following|as described (?:above|below)|in this (?:document|section|part)|'
+    r'the reader|part [A-Z] (?:is|describes|holds))\b', re.I)
+# A form of `to be` plus a past participle is the passive construction. The participle list
+# covers the irregulars a plain `-ed` test misses.
+PASSIVE_RE = re.compile(
+    r'\b(?:is|are|was|were|be|been|being)\s+'
+    r'(?:\w+ed|made|done|held|kept|written|shown|given|taken|known|seen|sent|built|'
+    r'found|left|set|put|read|run)\b', re.I)
+# The six kinds clause 46 names. A row in an evidence table must carry one of them.
+KIND_ALLOWED = frozenset({
+    'owner decision', 'legal requirement', 'technical recommendation',
+    'open question', 'observed evidence', 'agent interpretation',
+})
+EVIDENCE_TAG = re.compile(r'\[E(\d+)\]')
+EVIDENCE_ROW = re.compile(r'^\|\s*`?E(\d+)`?\s*\|\s*([^|]+?)\s*\|')
+TERM_HEADING = re.compile(r'^#{1,6}\s+terms\b', re.I)
+TERM_ITEM = re.compile(r'^\s*[-*+]\s+(.*\S)\s*$')
+TERM_DEFINED = re.compile(r'^`?[A-Za-z][\w -]*`?\s+(?:is|are|means|refers to|:)\b', re.I)
+NUMBER = re.compile(r'\b\d[\d,]*\b')
 CODE_SPAN = re.compile(r'`[^`]*`')
 EM_DASHES = (chr(8212), chr(8211))
 PAIRS = (('(', ')'), ('[', ']'), ('{', '}'))
@@ -123,6 +147,18 @@ def first_token(text):
         if match.group(0).lower() not in FAMILY_TERMS:
             return match
     return None
+# A template expression and a colour literal are code, not words. The docstring below
+# already rules that a code span becomes the word `code` so no rule sees the spacing a
+# stripped span would leave behind; `${...}` interpolation and `#rrggbb` are the same
+# case. README: the gate runs the family rule set on prose. This is a correction of the
+# detector against that rule, not a relaxation of it: nothing that a reader hears is
+# removed, only text no reader ever reads aloud.
+# A tag is structure: a reader hears the text between tags, not the tag. Its name, its
+# attributes and the runs of whitespace inside it are one atomic token, the same ruling
+# `read_aloud` already applies to a code span (`CODE_SPAN`, below).
+TAG = re.compile(r'<[^>]*>')
+TEMPLATE = re.compile(r'\$\{(?:[^{}]|\{[^{}]*\})*\}')
+COLOUR = re.compile(r'#[0-9a-fA-F]{3,8}\b')
 SPACING = re.compile(r' {2,}| [,.;:!?]')
 SENTENCE_SPLIT = re.compile(r'(?<=[.!?])\s+')
 
@@ -141,7 +177,19 @@ def read_aloud(text, is_copy=True):
     three words is a label or a fragment, not a sentence read aloud, so it is not
     put through these rules at all.
     """
-    prepared = CODE_SPAN.sub('code', text)
+    # Markup is removed before anything is read: an item that is only a tag carries no
+    # words at all, so there is nothing to hear and no rule to run.
+    prepared = TAG.sub('', text).strip()
+    if not prepared:
+        return []
+    # The whitespace at the edges of an extracted item is the markup's own layout, not
+    # part of what a reader hears; the spacing rule still sees every run inside the
+    # text. A tag, its attributes and the layout around it are structure.
+    prepared = CODE_SPAN.sub('code', prepared)
+    # Same treatment for template expressions and colour literals, which the extractor
+    # hands over as if they were sentences.
+    prepared = TEMPLATE.sub('code', prepared)
+    prepared = COLOUR.sub('code', prepared)
     words = REPEAT.findall(prepared)
     if len(words) < 3:
         match = first_token(prepared) if is_copy else None
@@ -257,14 +305,16 @@ def markdown_lines(path):
     The block is not exempt: a long line inside it is still refused, and every
     rule still runs over it.
     """
-    out, block, start, fenced, fixture = [], [], 0, False, False
+    out, block, start, fenced, fixture, in_item = [], [], 0, False, False, False
 
     def flush():
+        nonlocal in_item
         if block:
             joined = ' '.join(block).strip()
             if joined:
                 out.append((start, joined, False))
             block.clear()
+        in_item = False
 
     for number, raw in enumerate(path.read_text(encoding='utf-8', errors='replace').splitlines(), 1):
         line = raw.strip()
@@ -281,17 +331,16 @@ def markdown_lines(path):
             flush()
             continue
         if line.startswith('>'):
-            # A quoted owner instruction is exempt. The family recorded this on 2026-12-01
-            # (civilian-restore/logs/authority/2026-12-01-read-aloud-fundamental-installed.jsonl:
-            # "a quoted owner instruction is exempt"). The owner's words are evidence, not
-            # copy, so they are not edited to fit a budget. Only the quoted lines are
-            # skipped: a line of the project's own text beside a quote is still checked.
-            flush()
-            continue
+            # A quoted line is measured, not skipped. The owner's words are evidence and
+            # are not edited to fit a budget, but the gate must still read them: a long
+            # quote or a banned construction in a quote is reported as a finding.
+            line = line.lstrip('>').strip()
+            if not line:
+                flush()
+                continue
         if line.startswith(FIXTURE_BEGIN) or line.startswith(AUDIT_BEGIN):
-            # The authority row of 2026-12-01 says these generated blocks are
-            # structure, not prose, so both gates skip them. Measuring them line
-            # by line refused the family's own register (`stage=held`, `19/19`).
+            # The markers are structure. The lines between them are the owner's register
+            # and are measured line by line, exactly as the docstring says.
             flush()
             fixture = True
             continue
@@ -300,6 +349,11 @@ def markdown_lines(path):
             fixture = False
             continue
         if fixture:
+            flush()
+            cleaned = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', line)
+            cleaned = cleaned.replace('**', '').replace('__', '')
+            if cleaned:
+                out.append((number, cleaned, False))
             continue
         if line.startswith('|'):
             flush()
@@ -313,16 +367,16 @@ def markdown_lines(path):
             flush()
             out.append((number, heading.group(1).strip(), False))
             continue
-        item = re.match(r'^(?:[-*+]|\d+[.)]|>)\s+(.*)$', line)
+        item = re.match(r'^(?:[-*+]|\d+[.)])\s+(.*)$', line)
         if item:
             flush()
             block.append(item.group(1).strip())
             start = number
-            flush()
+            in_item = True
             continue
         cleaned = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', line)
         cleaned = cleaned.replace('**', '').replace('__', '')
-        if not block:
+        if not in_item and not block:
             start = number
         block.append(cleaned)
     flush()
@@ -362,6 +416,10 @@ def check_text(number, raw_text, is_copy):
     for phrase in VOICE:
         if phrase in low:
             findings.append((number, 'voice: ' + phrase, text[:70]))
+    for match in META_RE.finditer(text):
+        findings.append((number, 'no-meta', match.group(0)))
+    for match in PASSIVE_RE.finditer(text):
+        findings.append((number, 'passive-voice', match.group(0)))
     sentences = [part for part in SENTENCE_SPLIT.split(text) if part.strip()]
     for sentence in sentences:
         count = len(sentence.split())
@@ -400,9 +458,87 @@ def prose_surface(path):
     suffix = path.suffix.lower()
     if suffix in ('.md', '.txt') or suffix in ('.html', '.htm'):
         return True
+    # A pins file is copy by its **role**: the renderer reads its text into the page,
+    # so its strings are what a person reads. Its suffix names that role.
+    if path.name.lower().endswith('.pins.json'):
+        return True
+    # A `.js` or `.json` file under a copy directory is code and data, not copy. The
+    # docstring above is the rule: "A string literal in test code or an identifier
+    # table is not prose, so the gate never reads it", and `read_aloud` already treats
+    # a code span as one atomic token. A directory name decides where copy *may* live;
+    # it does not turn a script into prose. This is keyed on the file's role, not on a
+    # list of names to skip.
+    if suffix in ('.js', '.mjs', '.ts', '.json', '.py', '.go'):
+        return False
     if {part.lower() for part in path.parts} & COPY_DIRS:
         return True
     return path.name.lower().startswith(COPY_PREFIXES)
+
+
+def evidence_rows(lines):
+    """Every evidence row: tag -> (line, kind). A row is the only place a kind may live."""
+    rows = {}
+    for number, line in enumerate(lines, 1):
+        match = EVIDENCE_ROW.match(line.strip())
+        if match:
+            rows['E' + match.group(1)] = (number, match.group(2).strip().lower())
+    return rows
+
+
+def terms_lines(lines):
+    """The line numbers inside a Terms section. A definition is not a claim."""
+    inside, out = False, set()
+    for number, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if TERM_HEADING.match(stripped):
+            inside = True
+            out.add(number)
+            continue
+        if inside and re.match(r'^#{1,6}\s+', stripped):
+            inside = False
+            continue
+        if inside:
+            out.add(number)
+    return out
+
+
+def claim_kind_findings(rows):
+    return [(line, 'claim-kind-invalid', '%s: %s' % (tag, kind))
+            for tag, (line, kind) in rows.items() if kind not in KIND_ALLOWED]
+
+
+def document_findings(number, text, lines, rows, terms):
+    """Rules that need the whole document: term, evidence, number, kinds."""
+    findings = []
+    raw = lines[number - 1] if 0 < number <= len(lines) else ''
+    if number in terms:
+        item = TERM_ITEM.match(raw)
+        if item and not TERM_DEFINED.match(item.group(1)):
+            findings.append((number, 'term-undefined', item.group(1)[:80]))
+        return findings
+    if raw.lstrip().startswith('#') or raw.lstrip().startswith('|'):
+        return findings
+    if rows:
+        for sentence in SENTENCE_SPLIT.split(text):
+            sentence = sentence.strip()
+            if not sentence:
+                continue
+            tags = EVIDENCE_TAG.findall(sentence)
+            for tag in tags:
+                if 'E' + tag not in rows:
+                    findings.append((number, 'evidence-row-absent', 'E' + tag))
+            if tags:
+                continue
+            if len(sentence.split()) >= 4:
+                findings.append((number, 'evidence-missing', sentence[:80]))
+            if NUMBER.search(sentence):
+                findings.append((number, 'number-unsourced', sentence[:80]))
+    else:
+        for match in NUMBER.finditer(text):
+            token = match.group(0).replace(',', '')
+            if len(token) >= 3 and text.count(match.group(0)) == 1:
+                findings.append((number, 'number-unsourced', match.group(0)))
+    return findings
 
 
 def scan_file(path):
@@ -416,11 +552,19 @@ def scan_file(path):
         return [], 0, 0
     items = extract(path)
     drawn = drawn_surface(path)
+    document = path.suffix.lower() in ('.md', '.txt')
+    lines = path.read_text(encoding='utf-8', errors='replace').splitlines() if document else []
+    rows = evidence_rows(lines) if document else {}
+    terms = terms_lines(lines) if document else set()
     findings, copy_strings = [], 0
+    if rows:
+        findings.extend(claim_kind_findings(rows))
     for number, text, is_copy in items:
         if is_copy and drawn:
             copy_strings += 1
         findings.extend(check_text(number, text, is_copy and drawn))
+        if document:
+            findings.extend(document_findings(number, text, lines, rows, terms))
     return findings, copy_strings, len(items)
 
 
@@ -453,7 +597,7 @@ def tracked_paths(base):
         return None
 
 
-def project_files(root):
+def project_files(root, tracked_only=True):
     """Prose surfaces, not build output, dependency trees or run logs.
 
     os.walk prunes the directory names in place, so a dependency tree is never
@@ -464,7 +608,7 @@ def project_files(root):
     base = pathlib.Path(root)
     if not base.exists():
         return
-    tracked = tracked_paths(base)
+    tracked = tracked_paths(base) if tracked_only else None
     for current, dirnames, filenames in os.walk(base):
         dirnames[:] = [name for name in dirnames if name.lower() not in PRUNE]
         for name in filenames:
@@ -475,7 +619,7 @@ def project_files(root):
                 yield path
 
 
-def scan_project(root, floor=1):
+def scan_project(root, floor=1, tracked_only=True):
     root = pathlib.Path(root)
     if not root.is_dir():
         return {'root': str(root), 'state': 'project-unreached', 'code': 'project-unreached',
@@ -489,7 +633,7 @@ def scan_project(root, floor=1):
     capped = False
     skipped_large = 0
     sample = []
-    for path in project_files(root):
+    for path in project_files(root, tracked_only):
         if files >= MAX_FILES_PER_PROJECT:
             capped = True
             break
@@ -622,33 +766,62 @@ def control_bytes():
 
 
 def selftest():
-    """Three planted cases the gate must get right, plus the code case it must not read."""
-    import tempfile
-    with tempfile.TemporaryDirectory() as folder:
-        base = pathlib.Path(folder)
-        (base / 'page.html').write_text(SELFTEST_PAGE, encoding='utf-8')
-        (base / 'doc.md').write_text(SELFTEST_DOC + chr(10), encoding='utf-8')
-        (base / 'docs').mkdir()
-        (base / 'docs' / 'query.py').write_text(SELFTEST_CODE + chr(10), encoding='utf-8')
-        page = scan_project(base, 1)
-        html_hits, _, _ = scan_file(base / 'page.html')
-        md_hits, _, _ = scan_file(base / 'doc.md')
-        sql_hits, _, _ = scan_file(base / 'docs' / 'query.py')
-    codes = {code.split(' ')[0] for _, code, _ in html_hits + md_hits}
+    """Every rule has a planted case that must refuse. The fixtures stay on F:."""
+    base = ROOT / 'gate-fixtures'
+    if base.exists():
+        shutil.rmtree(base)
+    (base / 'docs').mkdir(parents=True)
+    cases = {
+        'page.html': (SELFTEST_PAGE, 'ui-budget'),
+        'doc.md': (SELFTEST_DOC, 'sentence-budget'),
+        'meta.md': ('This document has three parts. This section explains how to read it.', 'no-meta'),
+        'passive.md': ('The file was truncated by the paste. The health is moved by the server.',
+                       'passive-voice'),
+        'term.md': ('# Doc\n\n## Terms\n\n- ZorbaxLink moves health.\n', 'term-undefined'),
+        'evidence.md': ('# Doc\n\n| Row | Kind | Claim |\n|---|---|---|\n'
+                        '| `E1` | observed evidence | 40 |\n\n'
+                        'The plugin steals 4017 health.\n',
+                        ('evidence-missing', 'number-unsourced')),
+        'kind.md': ('# Doc\n\n| Row | Kind | Claim |\n|---|---|---|\n'
+                    '| `E1` | opinion | 40 |\n\nA clean sentence sits here `[E1]`.\n',
+                    'claim-kind-invalid'),
+        'wrapped.md': ('- The plugin moves forty maximum health from the victim to the attacker '
+                       'on every bullet\n  and it never reads the damage amount at all, which '
+                       'is a long sentence.\n', 'sentence-budget'),
+        'table.md': ('| A | B |\n|---|---|\n| the server owns the event; the client owns nothing | x |\n',
+                     'no-semicolon'),
+        'quote.md': ('> This quoted line carries a semicolon; and it says the plugin is seamless.\n',
+                     'no-semicolon'),
+        'fixture.md': ('**family-permanent-fixture:begin**\n\n'
+                       'This line carries a semicolon; and it says the plugin is seamless.\n\n'
+                       '**family-permanent-fixture:end**\n', 'no-semicolon'),
+    }
+    for name, (text, _) in cases.items():
+        (base / name).write_text(text, encoding='utf-8')
+    (base / 'docs' / 'query.py').write_text(SELFTEST_CODE + chr(10), encoding='utf-8')
+    observed = {}
+    for name, (_, expected) in cases.items():
+        found, _, _ = scan_file(base / name)
+        rules = sorted({code for _, code, _ in found})
+        wanted = expected if isinstance(expected, tuple) else (expected,)
+        observed[name] = {'expected': list(wanted), 'rules': rules,
+                          'held': all(any(rule == want or rule.startswith(want + ' ')
+                                          for rule in rules) for want in wanted)}
+    sql_hits, _, _ = scan_file(base / 'docs' / 'query.py')
+    page = scan_project(base, 1, tracked_only=False)
     rewritten = rewrite('One clause here' + chr(8212) + 'another; third')
     banned = check_text(1, 'This is really very robust and seamless and powerful.', False)
-    # A label is copy, so the token rule runs on it. The family settled on 2026-12-01 that
-    # the token fault applies to UI copy only, so this fixture is checked as copy.
     label = [code for _, code, _ in check_text(1, 'CSDK13', True)]
     banned_codes = [code for _, code, _ in banned]
     leftover = control_bytes()
-    state = 'pass' if ('ui-budget' in codes and 'sentence-budget' in codes
-                       and not sql_hits and page['state'] == 'refused'
+    every_rule_held = all(row['held'] for row in observed.values())
+    state = 'pass' if (every_rule_held and not sql_hits and page['state'] == 'refused'
                        and rewritten['changed'] and chr(8212) not in rewritten['after']
                        and any(code.startswith('word: robust') for code in banned_codes)
                        and any(code == 'read-aloud: token' for code in label)
                        and not leftover) else 'refused'
-    return {'selftest': sorted(codes), 'sql_findings': len(sql_hits),
+    shutil.rmtree(base)
+    return {'cases': observed, 'sql_findings': len(sql_hits),
             'banned': banned_codes, 'label': label, 'control_bytes': leftover,
             'page': page['state'], 'rewrite': rewritten['after'], 'state': state}
 
@@ -677,7 +850,12 @@ def main(argv=None):
         passed = body['counts'].get('pass', 0)
         return 0 if passed == body['projects_total'] else 1
     report = scan_project(resolve(args.root) or str(ROOT), args.floor)
-    print(json.dumps(report, indent=2)[:4000])
+    # The report is printed whole. It was cut at 4000 characters, which made a large
+    # project's report invalid JSON: the cut landed inside a string, so a reader that
+    # parsed it got a decode error instead of the findings. Nothing about what is
+    # measured changes here; only the truncation is gone. A reader that wants a short
+    # view reads the sample list, which is already capped at 40 rows.
+    print(json.dumps(report, indent=2))
     return 0 if report['state'] == 'pass' else 1
 
 

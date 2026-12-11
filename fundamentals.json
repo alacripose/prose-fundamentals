@@ -1,0 +1,97 @@
+{
+  "schema": "prose-fundamentals.rules/2",
+  "decided": {
+    "date": "2026-12-01",
+    "by": "owner",
+    "max_sentence_words": 18,
+    "max_paragraph_sentences": 3,
+    "max_ui_words": 12,
+    "max_ui_chars": 56,
+    "conflicts_settled": {
+      "max_sentence_words": 18,
+      "max_paragraph_sentences": 3,
+      "max_ui_words": 12,
+      "max_ui_chars": 56
+    }
+  },
+  "rules": [
+    {
+      "id": "one-idea",
+      "statement": "One sentence carries one idea.",
+      "loud_refusal": "prose-refused"
+    },
+    {
+      "id": "sentence-budget",
+      "statement": "A prose sentence is at most 18 words.",
+      "loud_refusal": "prose-refused"
+    },
+    {
+      "id": "paragraph-budget",
+      "statement": "A prose paragraph is at most 3 sentences.",
+      "loud_refusal": "prose-refused"
+    },
+    {
+      "id": "ui-budget",
+      "statement": "A UI string is at most 12 words and 56 characters.",
+      "loud_refusal": "prose-refused"
+    },
+    {
+      "id": "no-semicolon",
+      "statement": "No semicolon joins two claims.",
+      "loud_refusal": "prose-refused"
+    },
+    {
+      "id": "no-dash",
+      "statement": "No em dash or en dash stands in for a pause.",
+      "loud_refusal": "prose-refused"
+    },
+    {
+      "id": "no-filler",
+      "statement": "No banned filler word carries empty confidence.",
+      "loud_refusal": "prose-refused"
+    },
+    {
+      "id": "read-aloud",
+      "statement": "All text flows naturally left to right when read out loud.",
+      "loud_refusal": "prose-refused"
+    },
+    {
+      "id": "no-meta",
+      "statement": "No sentence tells the reader about the text instead of the subject.",
+      "loud_refusal": "prose-refused"
+    },
+    {
+      "id": "passive-voice",
+      "statement": "A sentence names the actor and uses the active voice.",
+      "loud_refusal": "prose-refused"
+    },
+    {
+      "id": "term-definition",
+      "statement": "Every entry in a Terms section defines its term.",
+      "loud_refusal": "prose-refused"
+    },
+    {
+      "id": "evidence-citation",
+      "statement": "Every prose sentence in an evidence document ends with the row that supports it.",
+      "loud_refusal": "prose-refused"
+    },
+    {
+      "id": "invented-number",
+      "statement": "Every number in prose is supported by an evidence row or appears more than once.",
+      "loud_refusal": "prose-refused"
+    },
+    {
+      "id": "claim-kind",
+      "statement": "Every evidence row carries one of the six clause 46 kinds.",
+      "loud_refusal": "prose-refused"
+    }
+  ],
+  "planted": {
+    "no-meta": "This document has three parts.",
+    "passive-voice": "The file was truncated by the paste.",
+    "term-definition": "- ZorbaxLink moves health.",
+    "evidence-citation": "The plugin steals 4017 health.",
+    "invented-number": "It steals 4017 health.",
+    "claim-kind": "| `E1` | opinion | 40 |"
+  }
+}
