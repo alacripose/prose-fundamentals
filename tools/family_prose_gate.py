@@ -50,6 +50,11 @@ import pathlib
 import re
 import shutil
 import subprocess
+import sys
+
+# The gate takes BLAKE3 from the copy carried beside it, never from a package install.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from blake3_pure import blake3  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 INVENTORY = ROOT / 'inventory.json'
@@ -327,11 +332,7 @@ def register_canon(text):
     if not stated:
         return (1, 'register-digest-mismatch', 'the register carries no Register digest line')
     payload = REGISTER_DIGEST_LINE.sub(REGISTER_PLACEHOLDER, text)
-    try:
-        import blake3
-    except ImportError:
-        return (1, 'register-digest-mismatch', 'blake3 is not installed')
-    computed = 'blake3:' + blake3.blake3(payload.encode('utf-8')).hexdigest()
+    computed = 'blake3:' + blake3(payload.encode('utf-8')).hexdigest()
     if computed != 'blake3:' + stated.group(1):
         return (1, 'register-digest-mismatch',
                 'stated %s, computed %s' % ('blake3:' + stated.group(1), computed))
@@ -359,11 +360,7 @@ def fixture_canon(text):
     if not stated:
         return (line, 'fixture-digest-mismatch', 'the block carries no Header digest line')
     payload = FIXTURE_DIGEST_LINE.sub(FIXTURE_DIGEST_PLACEHOLDER, block)
-    try:
-        import blake3
-    except ImportError:
-        return (line, 'fixture-digest-mismatch', 'blake3 is not installed')
-    computed = 'blake3:' + blake3.blake3(payload.encode('utf-8')).hexdigest()
+    computed = 'blake3:' + blake3(payload.encode('utf-8')).hexdigest()
     if computed != 'blake3:' + stated.group(1):
         return (line, 'fixture-digest-mismatch',
                 'stated %s, computed %s' % ('blake3:' + stated.group(1), computed))
@@ -894,9 +891,8 @@ def selftest():
         block = (FIXTURE_BEGIN + chr(10) + chr(10) + body + chr(10) + chr(10) +
                  '**Header digest:** `blake3:' + '0' * 64 + '`' + chr(10) + FIXTURE_END)
         if digest is None:
-            import blake3
             payload = FIXTURE_DIGEST_LINE.sub(FIXTURE_DIGEST_PLACEHOLDER, block)
-            digest = 'blake3:' + blake3.blake3(payload.encode('utf-8')).hexdigest()
+            digest = 'blake3:' + blake3(payload.encode('utf-8')).hexdigest()
         return FIXTURE_DIGEST_LINE.sub('**Header digest:** `' + digest + '`', block, count=1) + chr(10)
 
     def audit_block(body):
@@ -908,9 +904,8 @@ def selftest():
                 body + chr(10) + chr(10) + audit_block('Owner canon line.') + chr(10) +
                 '**Register digest:** `blake3:' + '0' * 64 + '`' + chr(10))
         if digest is None:
-            import blake3
             payload = REGISTER_DIGEST_LINE.sub(REGISTER_PLACEHOLDER, text)
-            digest = 'blake3:' + blake3.blake3(payload.encode('utf-8')).hexdigest()
+            digest = 'blake3:' + blake3(payload.encode('utf-8')).hexdigest()
         return REGISTER_DIGEST_LINE.sub('**Register digest:** `' + digest + '`', text, count=1)
 
     cases = {
