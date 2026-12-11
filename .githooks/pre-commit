@@ -1,0 +1,14 @@
+#!/bin/sh
+# The gate project's own hook. A commit that stages only the gate, its rules, its
+# evidence or this hook is named prose-gate-evidence-exempt and skips the document gate.
+set -e
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+evidence=$(printf '%s\n' "$staged" | grep -v -E '^(tools/|fundamentals\.json|inventory\.json|sweep\.json|README\.md|gate-run|\.githooks/)' || true)
+if [ -z "$evidence" ]; then
+  echo "prose-gate-evidence-exempt: gate, hook and evidence only"
+else
+  prose=$(printf '%s\n' "$staged" | grep -E '\.(md|txt|html?)$' || true)
+  if [ -n "$prose" ]; then
+    python tools/family_prose_gate.py --root . --floor 1
+  fi
+fi
