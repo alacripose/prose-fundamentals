@@ -51,6 +51,8 @@ def main() -> int:
         row = module.scan_project(resolve(project.get("root") or ""), 1)
         row["name"] = project.get("name")
         rows.append(row)
+        print(f"{row['name']:<28} {row['state']:<9} strings={row['prose_strings']:>5} "
+              f"findings={row['findings']:>5}", flush=True)
     office = module.scan_project(OFFICE, 1)
     office["name"] = "systems_orchestration_manager"
     rows.append(office)
