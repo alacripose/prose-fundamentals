@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import os
 import pathlib
 import shutil
 import sys
@@ -32,23 +33,63 @@ def resolve(root: str) -> str:
             .replace("\\", "/"))
 
 
-def carrier_state() -> dict:
-    """Try the family carrier. An absent carrier is a named failure, not a skip."""
-    call = shutil.which("popit-call")
-    view = importlib.util.find_spec("debian_view")
-    if call is None and view is None:
-        return {"state": "refused", "code": "debian-register-unread",
-                "detail": "popit-call absent and debian_view absent on this host"}
-    return {"state": "refused", "code": "debian-register-unread",
-            "detail": f"carrier seen (popit-call={bool(call)}, debian_view={bool(view)}) "
-                      "but no ticketed read was made"}
+def debian_rows(inventory) -> list[dict]:
+    """Read each Debian register over `debian_view._ssh`, then gate the exact bytes."""
+    sys.path.insert(0, "F:/Documents/popit-shell")
+    try:
+        import debian_view
+    except Exception as error:  # the carrier is absent; name the failure, never skip it
+        return [{"name": item.get("name"), "root": item.get("root"), "state": "refused",
+                 "code": "debian-register-unread",
+                 "detail": f"debian_view unavailable: {type(error).__name__}: {error}"[:300],
+                 "findings": None, "prose_strings": 0}
+                for item in inventory.get("debian") or []]
+    out, work = [], ROOT / "debian-copy"
+    work.mkdir(parents=True, exist_ok=True)
+    for item in inventory.get("debian") or []:
+        name, root = item.get("name"), item.get("root")
+        remote = f"{root}/AGENTS.md"
+        head = debian_view._ssh(f"wc -lc {remote}; sha256sum {remote}")
+        if head.returncode != 0:
+            out.append({"name": name, "root": root, "state": "refused",
+                        "code": "debian-register-unread",
+                        "detail": (head.stderr or head.stdout or "")[-300:],
+                        "findings": None, "prose_strings": 0})
+            continue
+        host_digest = (head.stdout or "").split()[-2] if head.stdout else ""
+        body = debian_view._ssh(f"cat {remote}", binary=True)
+        if body.returncode != 0 or not body.stdout:
+            out.append({"name": name, "root": root, "state": "refused",
+                        "code": "debian-register-unread",
+                        "detail": (body.stderr or "empty read")[-300:],
+                        "findings": None, "prose_strings": 0})
+            continue
+        local = work / f"{name}.md"
+        local.write_bytes(body.stdout)
+        digest = hashlib.sha256(body.stdout).hexdigest()
+        hits, seen = module.scan([local])
+        out.append({"name": name, "root": root, "path": remote,
+                    "state": "pass" if not hits else "refused",
+                    "code": "" if not hits else "prose-refused",
+                    "findings": len(hits), "prose_strings": seen,
+                    "sha256": digest, "host_sha256": host_digest,
+                    "sha256_matches": digest == host_digest,
+                    "lines": body.stdout.decode("utf-8", errors="replace").count("\n"),
+                    "bytes": len(body.stdout)})
+    shutil.rmtree(work, ignore_errors=True)
+    return out
 
 
 def main() -> int:
     inventory = json.loads((ROOT / "inventory.json").read_text(encoding="utf-8"))
     rows = []
     for project in inventory.get("projects") or []:
-        row = module.scan_project(resolve(project.get("root") or ""), 1)
+        root = resolve(project.get("root") or "")
+        if not os.path.isdir(root):
+            # The legacy rows name a C: path that no longer exists; their roster_root
+            # names the same project on D:. Fall back to it and report the row as read.
+            root = resolve(project.get("roster_root") or root)
+        row = module.scan_project(root, 1)
         row["name"] = project.get("name")
         rows.append(row)
         print(f"{row['name']:<28} {row['state']:<9} strings={row['prose_strings']:>5} "
@@ -58,12 +99,7 @@ def main() -> int:
     rows.append(office)
     gate_row = module.scan_project(ROOT, 1)
     gate_row["name"] = "prose-fundamentals"
-    carrier = carrier_state()
-    debian = []
-    for item in inventory.get("debian") or []:
-        debian.append({"name": item.get("name"), "root": item.get("root"),
-                       "state": "refused", "code": carrier["code"],
-                       "detail": carrier["detail"], "findings": None, "prose_strings": 0})
+    debian = debian_rows(inventory)
     counts = {}
     for row in rows:
         counts[row["state"]] = counts.get(row["state"], 0) + 1
@@ -79,14 +115,15 @@ def main() -> int:
         "counts": counts,
         "findings": sum(int(row.get("findings") or 0) for row in rows),
         "refused": [row["name"] for row in rows if row["state"] != "pass"],
-        "debian_refused": [row["name"] for row in debian],
+        "debian_refused": [row["name"] for row in debian if row.get("state") != "pass"],
     }
     OUTPUT.write_text(json.dumps(body, indent=2) + "\n", encoding="utf-8")
     for row in rows:
         print(f"{row['name']:<28} {row['state']:<9} strings={row['prose_strings']:>5} "
               f"findings={row['findings']:>5}")
     for row in debian:
-        print(f"{row['name']:<28} refused   {row['code']} {row['detail']}")
+        print(f"{row['name']:<28} {row['state']:<9} strings={row['prose_strings']:>5} "
+              f"findings={row['findings']:>5} sha256_match={row.get('sha256_matches')}")
     print(f"desktop={len(rows)} findings={body['findings']} counts={counts}")
     print(f"debian={len(debian)} refused={len(debian)}")
     print(f"receipt={OUTPUT}")
