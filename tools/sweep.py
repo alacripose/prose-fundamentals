@@ -64,7 +64,8 @@ def debian_rows(inventory) -> list[dict]:
                         "detail": (body.stderr or "empty read")[-300:],
                         "findings": None, "prose_strings": 0})
             continue
-        local = work / f"{name}.md"
+        local = work / str(name) / "AGENTS.md"
+        local.parent.mkdir(parents=True, exist_ok=True)
         local.write_bytes(body.stdout)
         digest = hashlib.sha256(body.stdout).hexdigest()
         hits, seen = module.scan([local])

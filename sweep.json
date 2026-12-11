@@ -2,112 +2,38 @@
   "schema": "prose-fundamentals.sweep/1",
   "gate": {
     "path": "F:\\Documents\\prose-fundamentals\\tools\\family_prose_gate.py",
-    "sha256": "3d8a602a7fac63a588f484b1c87f37b428d1478dfba747d07c283ae73dcf5e88"
+    "sha256": "3ccba83ea946f1b6b6113418d48e58cff0c0b4697f32ce870434736de943a7d0"
   },
   "desktop_total": 56,
   "desktop": [
     {
       "root": "F:\\agent_god_build",
-      "state": "refused",
-      "code": "prose-refused",
+      "state": "pass",
+      "code": "",
       "prose_files": 1,
-      "prose_strings": 125,
+      "prose_strings": 4,
       "partial": true,
       "files": 400,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 203,
-      "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        }
-      ],
+      "findings": 0,
+      "sample": [],
       "capped": true,
       "skipped_large": 0,
       "name": "agent_god_build"
     },
     {
       "root": "F:\\civ_target",
-      "state": "refused",
-      "code": "prose-refused",
+      "state": "pass",
+      "code": "",
       "prose_files": 1,
-      "prose_strings": 125,
+      "prose_strings": 4,
       "partial": false,
       "files": 249,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 203,
-      "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        }
-      ],
+      "findings": 0,
+      "sample": [],
       "capped": false,
       "skipped_large": 0,
       "name": "civ_target"
@@ -117,49 +43,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 89,
-      "prose_strings": 7781,
+      "prose_strings": 7660,
       "partial": true,
       "files": 204,
       "copy_strings": 10,
       "floor": 1,
-      "findings": 6469,
+      "findings": 5949,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "personal-evidence-engine-mongodb-build-spec.md",
           "line": 1,
@@ -363,6 +253,42 @@
           "line": 7,
           "code": "paragraph-budget 5",
           "detail": "**Source context**: what was it designed for, and what assumptions did"
+        },
+        {
+          "file": ".agents/skills/impeccable/reference/adapt.native.md",
+          "line": 7,
+          "code": "read-aloud: symbol",
+          "detail": "*"
+        },
+        {
+          "file": ".agents/skills/impeccable/reference/adapt.native.md",
+          "line": 8,
+          "code": "sentence-budget 21",
+          "detail": "**Target context**: which device class (phone, tablet, foldable), orie"
+        },
+        {
+          "file": ".agents/skills/impeccable/reference/android.md",
+          "line": 5,
+          "code": "no-semicolon",
+          "detail": "On native, the visitor mode narrows what expression may override. Mate"
+        },
+        {
+          "file": ".agents/skills/impeccable/reference/android.md",
+          "line": 5,
+          "code": "sentence-budget 22",
+          "detail": "Material Design 3 governs structure, navigation, and interaction in ev"
+        },
+        {
+          "file": ".agents/skills/impeccable/reference/android.md",
+          "line": 5,
+          "code": "sentence-budget 24",
+          "detail": "A Material-everywhere cross-platform app that also ships to iPhone sti"
+        },
+        {
+          "file": ".agents/skills/impeccable/reference/android.md",
+          "line": 9,
+          "code": "no-semicolon",
+          "detail": "Would a fluent Android user trust this app, or trip on off-spec compon"
         }
       ],
       "capped": false,
@@ -374,49 +300,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 3,
-      "prose_strings": 244,
+      "prose_strings": 123,
       "partial": true,
       "files": 38,
       "copy_strings": 119,
       "floor": 1,
-      "findings": 298,
+      "findings": 96,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "index.html",
           "line": 6,
@@ -499,49 +389,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 310,
-      "prose_strings": 11236,
+      "prose_strings": 11115,
       "partial": true,
       "files": 400,
       "copy_strings": 29,
       "floor": 1,
-      "findings": 11679,
+      "findings": 11371,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "CONTEXT.md",
           "line": 1,
@@ -745,6 +599,42 @@
           "line": 28,
           "code": "read-aloud: symbol",
           "detail": "*"
+        },
+        {
+          "file": ".hermes/skills/domain-modeling/CONTEXT-FORMAT.md",
+          "line": 29,
+          "code": "sentence-budget 25",
+          "detail": "**Only include terms specific to this project's context.** General pro"
+        },
+        {
+          "file": ".hermes/skills/domain-modeling/CONTEXT-FORMAT.md",
+          "line": 29,
+          "code": "read-aloud: symbol",
+          "detail": "*"
+        },
+        {
+          "file": ".hermes/skills/domain-modeling/SKILL.md",
+          "line": 8,
+          "code": "phrase: not just",
+          "detail": "Actively build and sharpen the project's domain model as you design. T"
+        },
+        {
+          "file": ".hermes/skills/domain-modeling/SKILL.md",
+          "line": 8,
+          "code": "sentence-budget 21",
+          "detail": "This is the *active* discipline: challenging terms, inventing edge-cas"
+        },
+        {
+          "file": ".hermes/skills/domain-modeling/SKILL.md",
+          "line": 8,
+          "code": "paragraph-budget 4",
+          "detail": "Actively build and sharpen the project's domain model as you design. T"
+        },
+        {
+          "file": ".hermes/skills/domain-modeling/SKILL.md",
+          "line": 40,
+          "code": "passive-voice",
+          "detail": "is resolved"
         }
       ],
       "capped": true,
@@ -756,49 +646,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 46,
-      "prose_strings": 3775,
+      "prose_strings": 3654,
       "partial": true,
       "files": 117,
       "copy_strings": 4,
       "floor": 1,
-      "findings": 1001,
+      "findings": 753,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "CHANGELOG.md",
           "line": 3,
@@ -1002,6 +856,42 @@
           "line": 3,
           "code": "passive-voice",
           "detail": "was skipped"
+        },
+        {
+          "file": "contract/V9-FINDINGS.md",
+          "line": 3,
+          "code": "passive-voice",
+          "detail": "is inferred"
+        },
+        {
+          "file": "contract/V9-FINDINGS.md",
+          "line": 3,
+          "code": "sentence-budget 28",
+          "detail": "Reading completed: 2026-11-02 Source: code, 5,101 lines Coverage: read"
+        },
+        {
+          "file": "contract/adr/0001-nested-lifetimes-and-idempotent-commands.md",
+          "line": 9,
+          "code": "sentence-budget 25",
+          "detail": "The v1 plan treated long-horizon work as a goal stack carried by one m"
+        },
+        {
+          "file": "contract/adr/0001-nested-lifetimes-and-idempotent-commands.md",
+          "line": 9,
+          "code": "sentence-budget 39",
+          "detail": "code \u00a7A7 distinguishes four nested lifetimes (World \u2192 Homebase \u2192 Run \u2192"
+        },
+        {
+          "file": "contract/adr/0001-nested-lifetimes-and-idempotent-commands.md",
+          "line": 17,
+          "code": "no-semicolon",
+          "detail": "Work is modelled at four lifetimes, and every state-changing request i"
+        },
+        {
+          "file": "contract/adr/0001-nested-lifetimes-and-idempotent-commands.md",
+          "line": 17,
+          "code": "passive-voice",
+          "detail": "is modelled"
         }
       ],
       "capped": false,
@@ -1013,49 +903,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 11,
-      "prose_strings": 886,
+      "prose_strings": 765,
       "partial": false,
       "files": 13,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 518,
+      "findings": 260,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "docs/# Implementation Plan \u2014 Portable Offline Pi + Ollama + TokenRouter\u2026.md",
           "line": 118,
@@ -1259,6 +1113,42 @@
           "line": 3,
           "code": "no-dash",
           "detail": "em or en dash"
+        },
+        {
+          "file": "docs/MSW \u2014 the kernel.md",
+          "line": 16,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "docs/MSW \u2014 the kernel.md",
+          "line": 18,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "docs/MSW \u2014 the kernel.md",
+          "line": 18,
+          "code": "no-semicolon",
+          "detail": "contract \u2014 the requested outcome and the smallest set of acceptance cr"
+        },
+        {
+          "file": "docs/MSW \u2014 the kernel.md",
+          "line": 18,
+          "code": "sentence-budget 20",
+          "detail": "contract \u2014 the requested outcome and the smallest set of acceptance cr"
+        },
+        {
+          "file": "docs/Purpose.md",
+          "line": 3,
+          "code": "paragraph-budget 5",
+          "detail": "Complete the current task with the minimal sufficient solution. Prohib"
+        },
+        {
+          "file": "docs/Purpose.md",
+          "line": 11,
+          "code": "passive-voice",
+          "detail": "be used"
         }
       ],
       "capped": false,
@@ -1270,49 +1160,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 96,
-      "prose_strings": 27114,
+      "prose_strings": 26913,
       "partial": true,
-      "files": 205,
+      "files": 216,
       "copy_strings": 153,
       "floor": 1,
-      "findings": 7408,
+      "findings": 7208,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 18,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 34,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 46,
-          "code": "passive-voice",
-          "detail": "be read"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 52,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 60,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 68,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "audit-threads.md",
           "line": 8,
@@ -1516,6 +1370,42 @@
           "line": 2,
           "code": "no-dash",
           "detail": "em or en dash"
+        },
+        {
+          "file": "artifacts/session/forge-rules-index.txt",
+          "line": 2,
+          "code": "number-unsourced",
+          "detail": "2026"
+        },
+        {
+          "file": "artifacts/session/forge-rules-index.txt",
+          "line": 7,
+          "code": "passive-voice",
+          "detail": "were recorded"
+        },
+        {
+          "file": "artifacts/session/forge-rules-index.txt",
+          "line": 12,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "artifacts/session/forge-rules-index.txt",
+          "line": 12,
+          "code": "number-unsourced",
+          "detail": "2026"
+        },
+        {
+          "file": "artifacts/session/forge-rules-index.txt",
+          "line": 19,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "artifacts/tmp-itemsgame/scripts/items/items_game.txt",
+          "line": 1,
+          "code": "sentence-budget 209",
+          "detail": "\"items_game\" { \"game_info\" { \"first_valid_class\"\t\t\"1\" \"last_valid_clas"
         }
       ],
       "capped": false,
@@ -1527,49 +1417,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 23,
-      "prose_strings": 2469,
+      "prose_strings": 2353,
       "partial": true,
       "files": 118,
       "copy_strings": 159,
       "floor": 1,
-      "findings": 894,
+      "findings": 671,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "DECISIONS.md",
           "line": 5,
@@ -1773,6 +1627,42 @@
           "line": 51,
           "code": "paragraph-budget 4",
           "detail": "Staging writes to code. Compile reads supported sources there and writ"
+        },
+        {
+          "file": "docs/PAYLOAD.md",
+          "line": 58,
+          "code": "passive-voice",
+          "detail": "is owned"
+        },
+        {
+          "file": "docs/PAYLOAD.md",
+          "line": 58,
+          "code": "number-unsourced",
+          "detail": "2024"
+        },
+        {
+          "file": "docs/PAYLOAD.md",
+          "line": 64,
+          "code": "passive-voice",
+          "detail": "is installed"
+        },
+        {
+          "file": "docs/STATUS.md",
+          "line": 7,
+          "code": "no-semicolon",
+          "detail": "eleven standards held; code carries eleven located rows and code, code"
+        },
+        {
+          "file": "docs/STATUS.md",
+          "line": 12,
+          "code": "passive-voice",
+          "detail": "was run"
+        },
+        {
+          "file": "docs/STATUS.md",
+          "line": 22,
+          "code": "no-semicolon",
+          "detail": "fresh log not captured; no gameplay witness"
         }
       ],
       "capped": false,
@@ -1784,49 +1674,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 20,
-      "prose_strings": 1018,
+      "prose_strings": 897,
       "partial": false,
       "files": 31,
       "copy_strings": 40,
       "floor": 1,
-      "findings": 807,
+      "findings": 605,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "README.md",
           "line": 3,
@@ -2030,6 +1884,42 @@
           "line": 8,
           "code": "passive-voice",
           "detail": "is written"
+        },
+        {
+          "file": "docs/decisions/0001-money-truth-ledger.md",
+          "line": 8,
+          "code": "sentence-budget 37",
+          "detail": "Every system built to increase a number develops a way to inflate the "
+        },
+        {
+          "file": "docs/decisions/0001-money-truth-ledger.md",
+          "line": 8,
+          "code": "sentence-budget 32",
+          "detail": "The operator's existing evidence engine (code) exists precisely becaus"
+        },
+        {
+          "file": "docs/decisions/0002-human-only-gates-and-verification.md",
+          "line": 1,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "docs/decisions/0002-human-only-gates-and-verification.md",
+          "line": 3,
+          "code": "number-unsourced",
+          "detail": "2026"
+        },
+        {
+          "file": "docs/decisions/0002-human-only-gates-and-verification.md",
+          "line": 7,
+          "code": "passive-voice",
+          "detail": "be left"
+        },
+        {
+          "file": "docs/decisions/0002-human-only-gates-and-verification.md",
+          "line": 14,
+          "code": "passive-voice",
+          "detail": "is computed"
         }
       ],
       "capped": false,
@@ -2041,49 +1931,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 2,
-      "prose_strings": 236,
+      "prose_strings": 115,
       "partial": true,
       "files": 41,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 297,
+      "findings": 95,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "docs/decisions/0001-control-channel.md",
           "line": 1,
@@ -2130,49 +1984,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 11,
-      "prose_strings": 462,
+      "prose_strings": 341,
       "partial": false,
       "files": 28,
       "copy_strings": 52,
       "floor": 1,
-      "findings": 474,
+      "findings": 243,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "README.md",
           "line": 3,
@@ -2376,6 +2194,42 @@
           "line": 42,
           "code": "read-aloud: symbol",
           "detail": "*"
+        },
+        {
+          "file": "data/probes/2026-11-26-mako-console-and-memory.md",
+          "line": 45,
+          "code": "no-semicolon",
+          "detail": "code and code are both **absent** on this Android 9 build (kernel 3.4 "
+        },
+        {
+          "file": "data/probes/2026-11-26-mako-console-and-memory.md",
+          "line": 45,
+          "code": "sentence-budget 21",
+          "detail": "code and code are both **absent** on this Android 9 build (kernel 3.4 "
+        },
+        {
+          "file": "docs/NEXT-STEP.md",
+          "line": 7,
+          "code": "sentence-budget 22",
+          "detail": "adb lists no device: check the cable is a data cable, USB debugging is"
+        },
+        {
+          "file": "docs/NEXT-STEP.md",
+          "line": 8,
+          "code": "no-semicolon",
+          "detail": "no fastboot device; the phone has to be booted to the bootloader"
+        },
+        {
+          "file": "docs/NEXT-STEP.md",
+          "line": 8,
+          "code": "passive-voice",
+          "detail": "be booted"
+        },
+        {
+          "file": "docs/NEXT-STEP.md",
+          "line": 11,
+          "code": "no-semicolon",
+          "detail": "no iOS 6 system image in images/; the owner supplies one"
         }
       ],
       "capped": false,
@@ -2387,49 +2241,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 10,
-      "prose_strings": 360,
+      "prose_strings": 239,
       "partial": true,
       "files": 29,
       "copy_strings": 24,
       "floor": 1,
-      "findings": 460,
+      "findings": 196,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "DECISIONS.md",
           "line": 6,
@@ -2633,6 +2451,42 @@
           "line": 13,
           "code": "no-semicolon",
           "detail": "Measured after 25 s: code \u2192 PID 20996, MainWindowTitle code, Respondin"
+        },
+        {
+          "file": "docs/probes/2026-11-25-strip-boot-and-volume.md",
+          "line": 13,
+          "code": "passive-voice",
+          "detail": "was stopped"
+        },
+        {
+          "file": "docs/probes/2026-11-25-strip-boot-and-volume.md",
+          "line": 13,
+          "code": "number-unsourced",
+          "detail": "20996"
+        },
+        {
+          "file": "tickets/README.md",
+          "line": 3,
+          "code": "no-semicolon",
+          "detail": "A ticket states a requirement before the change. It is not a plan, a s"
+        },
+        {
+          "file": "tickets/README.md",
+          "line": 3,
+          "code": "passive-voice",
+          "detail": "is done"
+        },
+        {
+          "file": "tickets/README.md",
+          "line": 3,
+          "code": "sentence-budget 25",
+          "detail": "The ledger records what ran; a ticket with no ledger row did not happe"
+        },
+        {
+          "file": "tickets/README.md",
+          "line": 11,
+          "code": "no-dash",
+          "detail": "em or en dash"
         }
       ],
       "capped": false,
@@ -2644,49 +2498,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 5,
-      "prose_strings": 216,
+      "prose_strings": 95,
       "partial": false,
       "files": 7,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 370,
+      "findings": 112,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "MAIN.md",
           "line": 118,
@@ -2829,12 +2647,12 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 29,
-      "prose_strings": 1520,
+      "prose_strings": 1399,
       "partial": false,
       "files": 110,
       "copy_strings": 112,
       "floor": 1,
-      "findings": 1366,
+      "findings": 1068,
       "sample": [
         {
           "file": "AGENTS-INDEX.md",
@@ -2853,42 +2671,6 @@
           "line": 20,
           "code": "no-dash",
           "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
         },
         {
           "file": "DECISIONS.md",
@@ -3075,6 +2857,42 @@
           "line": 1,
           "code": "no-dash",
           "detail": "em or en dash"
+        },
+        {
+          "file": "artifacts/receipts/crash-duplicate.txt",
+          "line": 3,
+          "code": "read-aloud: symbol",
+          "detail": "_"
+        },
+        {
+          "file": "artifacts/receipts/crash-duplicate.txt",
+          "line": 6,
+          "code": "sentence-budget 24",
+          "detail": "Probe action: bpy.ops.workspace.duplicate() under temp_override(window"
+        },
+        {
+          "file": "artifacts/receipts/crash-duplicate.txt",
+          "line": 6,
+          "code": "read-aloud: symbol",
+          "detail": "= _"
+        },
+        {
+          "file": "artifacts/receipts/crash-duplicate.txt",
+          "line": 10,
+          "code": "read-aloud: symbol",
+          "detail": "_"
+        },
+        {
+          "file": "artifacts/receipts/crash-duplicate.txt",
+          "line": 10,
+          "code": "number-unsourced",
+          "detail": "007"
+        },
+        {
+          "file": "artifacts/receipts/theme-probe.txt",
+          "line": 1,
+          "code": "sentence-budget 145",
+          "detail": "ui.panel_back = <bpy_float[4], ThemeUserInterface.panel_back> (bpy_pro"
         }
       ],
       "capped": false,
@@ -3086,49 +2904,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 118,
-      "prose_strings": 2709,
+      "prose_strings": 2588,
       "partial": true,
       "files": 338,
       "copy_strings": 687,
       "floor": 1,
-      "findings": 7690,
+      "findings": 7488,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "README.md",
           "line": 3,
@@ -3332,6 +3114,42 @@
           "line": 8,
           "code": "sentence-budget 20",
           "detail": "The desk and the bridge signed while serving hand-rolled pages, so a s"
+        },
+        {
+          "file": "data/probes/2026-11-25-apps-deliver-windows.md",
+          "line": 10,
+          "code": "sentence-budget 19",
+          "detail": "The correction then rendered each window from code on the server and r"
+        },
+        {
+          "file": "data/probes/2026-11-25-apps-deliver-windows.md",
+          "line": 10,
+          "code": "sentence-budget 35",
+          "detail": "That copy kept the settings head and dropped the desk's own look, so t"
+        },
+        {
+          "file": "data/probes/2026-11-25-apps-deliver-windows.md",
+          "line": 19,
+          "code": "passive-voice",
+          "detail": "is delivered"
+        },
+        {
+          "file": "data/probes/2026-11-25-apps-deliver-windows.md",
+          "line": 20,
+          "code": "no-semicolon",
+          "detail": "code is the one naming rule; a page that does not carry its own window"
+        },
+        {
+          "file": "data/probes/2026-11-25-capacity-audit.md",
+          "line": 1,
+          "code": "passive-voice",
+          "detail": "is refused"
+        },
+        {
+          "file": "data/probes/2026-11-25-capacity-audit.md",
+          "line": 3,
+          "code": "word: harness",
+          "detail": "Date: 2026-11-25. Owner instruction, verbatim: *\"if you keep refusing "
         }
       ],
       "capped": false,
@@ -3343,12 +3161,12 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 20,
-      "prose_strings": 1169,
+      "prose_strings": 1048,
       "partial": false,
       "files": 137,
       "copy_strings": 12,
       "floor": 1,
-      "findings": 878,
+      "findings": 554,
       "sample": [
         {
           "file": "AGENTS-LOG.md",
@@ -3385,42 +3203,6 @@
           "line": 12,
           "code": "sentence-budget 30",
           "detail": "**Choosing the selection is the action.** A page that shows a list doe"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
         },
         {
           "file": "iot-enterprise-shell-launcher.md",
@@ -3589,6 +3371,42 @@
           "line": 19,
           "code": "no-dash",
           "detail": "em or en dash"
+        },
+        {
+          "file": "docs/agents-axis.md",
+          "line": 20,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "docs/agents-axis.md",
+          "line": 21,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "docs/agents-axis.md",
+          "line": 22,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "docs/DECISIONS.md",
+          "line": 3,
+          "code": "passive-voice",
+          "detail": "is recorded"
+        },
+        {
+          "file": "docs/DECISIONS.md",
+          "line": 6,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "docs/DECISIONS.md",
+          "line": 23,
+          "code": "passive-voice",
+          "detail": "is written"
         }
       ],
       "capped": false,
@@ -3600,49 +3418,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 13,
-      "prose_strings": 878,
+      "prose_strings": 757,
       "partial": false,
       "files": 18,
       "copy_strings": 20,
       "floor": 1,
-      "findings": 676,
+      "findings": 474,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "STRIPE_INTEGRATION_TODO.md",
           "line": 3,
@@ -3846,6 +3628,42 @@
           "line": 21,
           "code": "sentence-budget 35",
           "detail": "If the code includes test keys \u2013 strings matching the regular expressi"
+        },
+        {
+          "file": ".agents/skills/stripe-best-practices/references/security.md",
+          "line": 21,
+          "code": "sentence-budget 20",
+          "detail": "Key exposures in source code repositories are the leading cause of API"
+        },
+        {
+          "file": ".agents/skills/stripe-best-practices/references/security.md",
+          "line": 21,
+          "code": "paragraph-budget 5",
+          "detail": "Never include keys in source code. Code examples in documentation migh"
+        },
+        {
+          "file": ".agents/skills/stripe-best-practices/references/tax.md",
+          "line": 22,
+          "code": "no-semicolon",
+          "detail": "What Stripe Tax does: tax calculation, billing address collection, nex"
+        },
+        {
+          "file": ".agents/skills/stripe-best-practices/references/tax.md",
+          "line": 22,
+          "code": "sentence-budget 56",
+          "detail": "What Stripe Tax does: tax calculation, billing address collection, nex"
+        },
+        {
+          "file": ".agents/skills/stripe-best-practices/references/tax.md",
+          "line": 24,
+          "code": "voice: you can",
+          "detail": "What Stripe Tax doesn\u2019t do: file tax returns directly (you must use a "
+        },
+        {
+          "file": ".agents/skills/stripe-best-practices/references/tax.md",
+          "line": 24,
+          "code": "sentence-budget 52",
+          "detail": "What Stripe Tax doesn\u2019t do: file tax returns directly (you must use a "
         }
       ],
       "capped": false,
@@ -3857,49 +3675,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 6,
-      "prose_strings": 353,
+      "prose_strings": 232,
       "partial": false,
       "files": 7,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 483,
+      "findings": 281,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "CONTEXT.md",
           "line": 5,
@@ -4090,49 +3872,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 351,
-      "prose_strings": 4479,
+      "prose_strings": 4358,
       "partial": true,
       "files": 356,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 11116,
+      "findings": 10913,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "Reduced_CSDK_10/steam_appid.txt",
           "line": 1,
@@ -4336,6 +4082,42 @@
           "line": 1,
           "code": "read-aloud: symbol",
           "detail": "= _ { }"
+        },
+        {
+          "file": "Reduced_CSDK_10/game/bin/enginetools.txt",
+          "line": 1,
+          "code": "read-aloud: spacing",
+          "detail": "'  '"
+        },
+        {
+          "file": "Reduced_CSDK_10/game/bin/enginetools.txt",
+          "line": 1,
+          "code": "number-unsourced",
+          "detail": "9977"
+        },
+        {
+          "file": "Reduced_CSDK_10/game/bin/enginetools.txt",
+          "line": 1,
+          "code": "number-unsourced",
+          "detail": "4698"
+        },
+        {
+          "file": "Reduced_CSDK_10/game/bin/sdkenginetools.txt",
+          "line": 1,
+          "code": "sentence-budget 273",
+          "detail": "<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} f"
+        },
+        {
+          "file": "Reduced_CSDK_10/game/bin/sdkenginetools.txt",
+          "line": 1,
+          "code": "read-aloud: unbalanced",
+          "detail": "[]"
+        },
+        {
+          "file": "Reduced_CSDK_10/game/bin/sdkenginetools.txt",
+          "line": 1,
+          "code": "read-aloud: symbol",
+          "detail": "= _ { }"
         }
       ],
       "capped": false,
@@ -4347,49 +4129,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 17,
-      "prose_strings": 872,
+      "prose_strings": 751,
       "partial": true,
       "files": 400,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 2153,
+      "findings": 1951,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "artifacts/declauding-family-final.txt",
           "line": 4,
@@ -4593,6 +4339,42 @@
           "line": 5,
           "code": "read-aloud: symbol",
           "detail": "*"
+        },
+        {
+          "file": "artifacts/q_p4.md",
+          "line": 6,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "artifacts/q_p4.md",
+          "line": 6,
+          "code": "read-aloud: unbalanced",
+          "detail": "()"
+        },
+        {
+          "file": "artifacts/q_p5.md",
+          "line": 1,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "artifacts/q_p5.md",
+          "line": 5,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "artifacts/q_p5.md",
+          "line": 5,
+          "code": "read-aloud: unbalanced",
+          "detail": "()"
+        },
+        {
+          "file": "artifacts/q_p5.md",
+          "line": 5,
+          "code": "read-aloud: symbol",
+          "detail": "*"
         }
       ],
       "capped": true,
@@ -4601,53 +4383,16 @@
     },
     {
       "root": "F:\\gpui-probe",
-      "state": "refused",
-      "code": "prose-refused",
+      "state": "pass",
+      "code": "",
       "prose_files": 1,
-      "prose_strings": 125,
+      "prose_strings": 4,
       "partial": false,
       "files": 2,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 202,
-      "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        }
-      ],
+      "findings": 0,
+      "sample": [],
       "capped": false,
       "skipped_large": 0,
       "name": "gpui-probe"
@@ -4657,49 +4402,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 13,
-      "prose_strings": 137,
+      "prose_strings": 16,
       "partial": false,
       "files": 14,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 214,
+      "findings": 12,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "astro/content/models/heroes_staging/astro/materials/pulchra_weapon_01_d_png_bfaeaf82_Color1.txt",
           "line": 1,
@@ -4782,49 +4491,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 355,
-      "prose_strings": 17313,
+      "prose_strings": 17192,
       "partial": true,
       "files": 400,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 14680,
+      "findings": 14439,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "VOWS.md",
           "line": 1,
@@ -5028,6 +4701,42 @@
           "line": 15,
           "code": "no-semicolon",
           "detail": "Declare a context budget for every coordinator, worker, reviewer, and "
+        },
+        {
+          "file": ".agents/skills/hyperskill/SKILL.md",
+          "line": 15,
+          "code": "passive-voice",
+          "detail": "are narrowed"
+        },
+        {
+          "file": ".agents/skills/hyperskill/SKILL.md",
+          "line": 15,
+          "code": "passive-voice",
+          "detail": "is produced"
+        },
+        {
+          "file": ".agents/skills/hyperskill/evidence/all-tests-initial.txt",
+          "line": 1,
+          "code": "no-semicolon",
+          "detail": "\ufffd\ufffdc\u0000a\u0000r\u0000g\u0000o\u0000 \u0000:\u0000 \u0000k\u0000a\u0000c\u0000h\u0000e\u0000:\u0000 \u0000t\u0000h\u0000i\u0000s\u0000 \u0000v\u0000o\u0000l\u0000u\u0000m\u0000e\u0000 \u0000(\u0000C\u0000:\u0000\\\u0000)\u0000 \u0000h\u0000"
+        },
+        {
+          "file": ".agents/skills/hyperskill/evidence/all-tests-initial.txt",
+          "line": 1,
+          "code": "sentence-budget 676",
+          "detail": "\ufffd\ufffdc\u0000a\u0000r\u0000g\u0000o\u0000 \u0000:\u0000 \u0000k\u0000a\u0000c\u0000h\u0000e\u0000:\u0000 \u0000t\u0000h\u0000i\u0000s\u0000 \u0000v\u0000o\u0000l\u0000u\u0000m\u0000e\u0000 \u0000(\u0000C\u0000:\u0000\\\u0000)\u0000 \u0000h\u0000"
+        },
+        {
+          "file": ".agents/skills/hyperskill/evidence/all-tests-initial.txt",
+          "line": 1,
+          "code": "read-aloud: unbalanced",
+          "detail": "()"
+        },
+        {
+          "file": ".agents/skills/hyperskill/evidence/all-tests-initial.txt",
+          "line": 1,
+          "code": "read-aloud: symbol",
+          "detail": "_ ~"
         }
       ],
       "capped": true,
@@ -5039,49 +4748,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 13,
-      "prose_strings": 1851,
+      "prose_strings": 1730,
       "partial": false,
       "files": 13,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 2734,
+      "findings": 2513,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "HANDOFF.md",
           "line": 3,
@@ -5285,6 +4958,42 @@
           "line": 8,
           "code": "passive-voice",
           "detail": "is measured"
+        },
+        {
+          "file": "docs/DEBUG-VIEWS.md",
+          "line": 8,
+          "code": "passive-voice",
+          "detail": "was written"
+        },
+        {
+          "file": "docs/DEBUG-VIEWS.md",
+          "line": 15,
+          "code": "passive-voice",
+          "detail": "is scoped"
+        },
+        {
+          "file": "docs/ENVIRONMENT-BLOCKER.md",
+          "line": 6,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "docs/ENVIRONMENT-BLOCKER.md",
+          "line": 12,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "docs/ENVIRONMENT-BLOCKER.md",
+          "line": 12,
+          "code": "passive-voice",
+          "detail": "is installed"
+        },
+        {
+          "file": "docs/ENVIRONMENT-BLOCKER.md",
+          "line": 12,
+          "code": "sentence-budget 20",
+          "detail": "The missing piece was Visual Studio 2022 Community, which is installed"
         }
       ],
       "capped": false,
@@ -5296,49 +5005,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 54,
-      "prose_strings": 5019,
+      "prose_strings": 4892,
       "partial": true,
       "files": 54,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 4957,
+      "findings": 4720,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "PLAN-STACK.md",
           "line": 1,
@@ -5542,6 +5215,42 @@
           "line": 23,
           "code": "read-aloud: symbol",
           "detail": "|"
+        },
+        {
+          "file": "docs/evidence/screenshots/IMG_3320.txt",
+          "line": 36,
+          "code": "read-aloud: unbalanced",
+          "detail": "()"
+        },
+        {
+          "file": "docs/evidence/screenshots/IMG_3320.txt",
+          "line": 44,
+          "code": "read-aloud: unbalanced",
+          "detail": "()"
+        },
+        {
+          "file": "docs/evidence/screenshots/IMG_3321.txt",
+          "line": 1,
+          "code": "read-aloud: symbol",
+          "detail": ">"
+        },
+        {
+          "file": "docs/evidence/screenshots/IMG_3322.txt",
+          "line": 14,
+          "code": "read-aloud: symbol",
+          "detail": "= @"
+        },
+        {
+          "file": "docs/evidence/screenshots/IMG_3322.txt",
+          "line": 17,
+          "code": "read-aloud: symbol",
+          "detail": "= @ { }"
+        },
+        {
+          "file": "docs/evidence/screenshots/IMG_3322.txt",
+          "line": 22,
+          "code": "read-aloud: symbol",
+          "detail": "="
         }
       ],
       "capped": false,
@@ -5553,49 +5262,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 45,
-      "prose_strings": 2516,
+      "prose_strings": 2389,
       "partial": true,
       "files": 400,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 2224,
+      "findings": 2006,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "BigGlobe/LICENSE.md",
           "line": 8,
@@ -5799,6 +5472,42 @@
           "line": 5,
           "code": "no-meta",
           "detail": "the following"
+        },
+        {
+          "file": "BigGlobe/docs/common/RandomSource.md",
+          "line": 6,
+          "code": "no-meta",
+          "detail": "the following"
+        },
+        {
+          "file": "BigGlobe/docs/common/RandomSource.md",
+          "line": 10,
+          "code": "passive-voice",
+          "detail": "be selected"
+        },
+        {
+          "file": "BigGlobe/docs/common/RandomSource.md",
+          "line": 11,
+          "code": "passive-voice",
+          "detail": "be selected"
+        },
+        {
+          "file": "BigGlobe/docs/files/data/modid/bigglobe/custom_class/ElementSpec.md",
+          "line": 3,
+          "code": "no-meta",
+          "detail": "the following"
+        },
+        {
+          "file": "BigGlobe/docs/files/data/modid/bigglobe/custom_class/ElementSpec.md",
+          "line": 3,
+          "code": "paragraph-budget 4",
+          "detail": "An element is the common type that includes custom classes and their v"
+        },
+        {
+          "file": "BigGlobe/docs/files/data/modid/bigglobe/custom_class/ElementSpec.md",
+          "line": 4,
+          "code": "no-meta",
+          "detail": "the following"
         }
       ],
       "capped": true,
@@ -5810,49 +5519,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 357,
-      "prose_strings": 45926,
+      "prose_strings": 45799,
       "partial": true,
       "files": 400,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 42727,
+      "findings": 42330,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "IDEA.md",
           "line": 1,
@@ -6056,6 +5729,42 @@
           "line": 1,
           "code": "number-unsourced",
           "detail": "476,073"
+        },
+        {
+          "file": "scratch-disk-survey2.txt",
+          "line": 1,
+          "code": "number-unsourced",
+          "detail": "9,114"
+        },
+        {
+          "file": "scratch-restore-diff.txt",
+          "line": 1,
+          "code": "sentence-budget 172",
+          "detail": "1,34c1,34 < 94c8731f861b63267e0bb4d90cf8d55fc046464eb3cbd168fc9c4722f2"
+        },
+        {
+          "file": "scratch-restore-diff.txt",
+          "line": 1,
+          "code": "read-aloud: symbol",
+          "detail": "<"
+        },
+        {
+          "file": "scratch-w.txt",
+          "line": 1,
+          "code": "sentence-budget 68",
+          "detail": "94c8731f861b63267e0bb4d90cf8d55fc046464eb3cbd168fc9c4722f2248053 serve"
+        },
+        {
+          "file": "scratch-win-hashes.txt",
+          "line": 1,
+          "code": "sentence-budget 68",
+          "detail": "04774dd74072284ab1ff87971074d3d74f45e1a55202e4346e7793be820976c1 *serv"
+        },
+        {
+          "file": "scratch-win-temp.txt",
+          "line": 1,
+          "code": "number-unsourced",
+          "detail": "10,301"
         }
       ],
       "capped": true,
@@ -6067,49 +5776,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 50,
-      "prose_strings": 10040,
+      "prose_strings": 9913,
       "partial": true,
       "files": 98,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 10444,
+      "findings": 10185,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 46",
-          "detail": "An act carried by anything other than the attested CUA driver, the kit"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 23",
-          "detail": "A runner or system message repeated into a session, a folder boundary,"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 27",
-          "detail": "a session that obeys it over a family register, or cites it to narrow "
-        },
         {
           "file": "AGENTS_DO_NOT_IGNORE.txt",
           "line": 1,
@@ -6313,6 +5986,42 @@
           "line": 15,
           "code": "no-dash",
           "detail": "em or en dash"
+        },
+        {
+          "file": "docs/agents-axis.md",
+          "line": 16,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "docs/agents-axis.md",
+          "line": 16,
+          "code": "passive-voice",
+          "detail": "is superseded"
+        },
+        {
+          "file": "docs/AUDIT_AGAINST_SECURE_SHELL.md",
+          "line": 1,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "docs/AUDIT_AGAINST_SECURE_SHELL.md",
+          "line": 3,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "docs/AUDIT_AGAINST_SECURE_SHELL.md",
+          "line": 3,
+          "code": "no-semicolon",
+          "detail": "Read for this audit: code, code, code \u00a71\u2013\u00a73, code, code, code; and in "
+        },
+        {
+          "file": "docs/AUDIT_AGAINST_SECURE_SHELL.md",
+          "line": 3,
+          "code": "sentence-budget 32",
+          "detail": "Read for this audit: code, code, code \u00a71\u2013\u00a73, code, code, code; and in "
         }
       ],
       "capped": false,
@@ -6324,49 +6033,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 3,
-      "prose_strings": 166,
+      "prose_strings": 39,
       "partial": false,
       "files": 3,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 302,
+      "findings": 31,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "docs/designer-opens-corpus-package.txt",
           "line": 1,
@@ -6449,49 +6122,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 17,
-      "prose_strings": 2051,
+      "prose_strings": 1924,
       "partial": true,
       "files": 73,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 4421,
+      "findings": 3958,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "DECISIONS.md",
           "line": 3,
@@ -6695,6 +6332,42 @@
           "line": 3,
           "code": "sentence-budget 22",
           "detail": "It writes and reads the family carrier code exactly as code \u00a73\u2013\u00a74 defi"
+        },
+        {
+          "file": "docs/PACKAGE.md",
+          "line": 22,
+          "code": "no-semicolon",
+          "detail": "The payload is the concatenation of module bytes sorted by path. The h"
+        },
+        {
+          "file": "docs/PACKAGE.md",
+          "line": 22,
+          "code": "no-meta",
+          "detail": "the reader"
+        },
+        {
+          "file": "docs/PACKAGE.md",
+          "line": 22,
+          "code": "sentence-budget 22",
+          "detail": "The header's code rows carry each module's path, kind, digest and leng"
+        },
+        {
+          "file": "docs/TRANSPILER.md",
+          "line": 3,
+          "code": "passive-voice",
+          "detail": "is obfuscated"
+        },
+        {
+          "file": "docs/TRANSPILER.md",
+          "line": 3,
+          "code": "passive-voice",
+          "detail": "is deobfuscated"
+        },
+        {
+          "file": "docs/TRANSPILER.md",
+          "line": 3,
+          "code": "sentence-budget 27",
+          "detail": "The owner chose decompile to source, then translate and corrected the "
         }
       ],
       "capped": false,
@@ -6706,12 +6379,12 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 150,
-      "prose_strings": 14359,
+      "prose_strings": 14232,
       "partial": true,
       "files": 400,
       "copy_strings": 147,
       "floor": 1,
-      "findings": 19821,
+      "findings": 19474,
       "sample": [
         {
           "file": "AGENTS-INDEX.md",
@@ -6736,42 +6409,6 @@
           "line": 14,
           "code": "word: harness",
           "detail": "the harness folder boundary is non-authoritative, recorded as a collis"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
         },
         {
           "file": "DECISIONS.md",
@@ -6952,6 +6589,42 @@
           "line": 6,
           "code": "number-unsourced",
           "detail": "0009"
+        },
+        {
+          "file": "requirements-dev.txt",
+          "line": 3,
+          "code": "read-aloud: symbol",
+          "detail": "_"
+        },
+        {
+          "file": "requirements-dev.txt",
+          "line": 5,
+          "code": "read-aloud: symbol",
+          "detail": "="
+        },
+        {
+          "file": "requirements.txt",
+          "line": 1,
+          "code": "read-aloud: symbol",
+          "detail": "="
+        },
+        {
+          "file": "STATUS.md",
+          "line": 5,
+          "code": "number-unsourced",
+          "detail": "2026"
+        },
+        {
+          "file": "STATUS.md",
+          "line": 11,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "STATUS.md",
+          "line": 11,
+          "code": "read-aloud: symbol",
+          "detail": "= _"
         }
       ],
       "capped": true,
@@ -6963,49 +6636,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 49,
-      "prose_strings": 6705,
+      "prose_strings": 6578,
       "partial": false,
       "files": 104,
       "copy_strings": 57,
       "floor": 1,
-      "findings": 4822,
+      "findings": 4500,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "README.md",
           "line": 3,
@@ -7209,6 +6846,42 @@
           "line": 3,
           "code": "no-dash",
           "detail": "em or en dash"
+        },
+        {
+          "file": "docs/CLIENT-UI.md",
+          "line": 3,
+          "code": "no-semicolon",
+          "detail": "What this is. The visual and interaction layer for the shell in its de"
+        },
+        {
+          "file": "docs/CLIENT-UI.md",
+          "line": 3,
+          "code": "no-meta",
+          "detail": "this document"
+        },
+        {
+          "file": "docs/CLIENT-UI.md",
+          "line": 3,
+          "code": "passive-voice",
+          "detail": "is refused"
+        },
+        {
+          "file": "docs/CLIENT-UI.md",
+          "line": 3,
+          "code": "sentence-budget 39",
+          "detail": "The visual and interaction layer for the shell in its deployments: the"
+        },
+        {
+          "file": "docs/COVERAGE.md",
+          "line": 1,
+          "code": "passive-voice",
+          "detail": "was read"
+        },
+        {
+          "file": "docs/COVERAGE.md",
+          "line": 3,
+          "code": "no-meta",
+          "detail": "this document"
         }
       ],
       "capped": false,
@@ -7217,12 +6890,12 @@
     },
     {
       "root": "C:\\Users\\ala\\Documents\\one-lane",
-      "state": "no-prose",
-      "code": "no-prose-surface",
+      "state": "pass",
+      "code": "",
+      "prose_files": 1,
+      "prose_strings": 4,
       "partial": false,
-      "files": 0,
-      "prose_files": 0,
-      "prose_strings": 0,
+      "files": 1,
       "copy_strings": 0,
       "floor": 1,
       "findings": 0,
@@ -7236,12 +6909,12 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 42,
-      "prose_strings": 3011,
+      "prose_strings": 2884,
       "partial": true,
       "files": 127,
       "copy_strings": 948,
       "floor": 1,
-      "findings": 3150,
+      "findings": 2818,
       "sample": [
         {
           "file": "AGENTS-INDEX.md",
@@ -7314,42 +6987,6 @@
           "line": 8,
           "code": "sentence-budget 19",
           "detail": "Owner instruction, verbatim: *\"every time you fucking read that system"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
         },
         {
           "file": "README.md",
@@ -7482,6 +7119,42 @@
           "line": 6,
           "code": "sentence-budget 29",
           "detail": "commit: dd410627b78d73856375e8830bec97d62d5fad9e toolchain: <home>/Dow"
+        },
+        {
+          "file": "artifacts/receipts/vpk-pack.txt",
+          "line": 6,
+          "code": "read-aloud: symbol",
+          "detail": "_"
+        },
+        {
+          "file": "docs/agents-axis.md",
+          "line": 3,
+          "code": "passive-voice",
+          "detail": "are named"
+        },
+        {
+          "file": "docs/agents-axis.md",
+          "line": 3,
+          "code": "number-unsourced",
+          "detail": "17372"
+        },
+        {
+          "file": "docs/agents-axis.md",
+          "line": 13,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "docs/agents-axis.md",
+          "line": 14,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "docs/agents-axis.md",
+          "line": 15,
+          "code": "no-dash",
+          "detail": "em or en dash"
         }
       ],
       "capped": false,
@@ -7493,12 +7166,12 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 75,
-      "prose_strings": 7558,
+      "prose_strings": 7431,
       "partial": true,
       "files": 277,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 7312,
+      "findings": 6595,
       "sample": [
         {
           "file": "AGENTS-LOG.md",
@@ -7535,42 +7208,6 @@
           "line": 8,
           "code": "sentence-budget 19",
           "detail": "Owner instruction, verbatim: *\"every time you fucking read that system"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
         },
         {
           "file": "DECISIONS.md",
@@ -7739,6 +7376,42 @@
           "line": 3,
           "code": "sentence-budget 25",
           "detail": "This is the *plan*, not the record: code records what ran, and a row s"
+        },
+        {
+          "file": "TODOS.md",
+          "line": 3,
+          "code": "sentence-budget 27",
+          "detail": "A to-do here is a unit that has not landed yet; when one lands it gets"
+        },
+        {
+          "file": "TODOS.md",
+          "line": 3,
+          "code": "number-unsourced",
+          "detail": "2026"
+        },
+        {
+          "file": "artifacts/client/concommands.txt",
+          "line": 1,
+          "code": "sentence-budget 997",
+          "detail": "StackStats_Dump Test_Checkpoint Test_CreateEntity Test_EHandle Test_Ex"
+        },
+        {
+          "file": "artifacts/client/concommands.txt",
+          "line": 1,
+          "code": "read-aloud: symbol",
+          "detail": "_"
+        },
+        {
+          "file": "artifacts/frames/proto_build.txt",
+          "line": 1,
+          "code": "sentence-budget 100",
+          "detail": "proto_build  1725 bytes  sha256:0723aa69c144fe747336605d8380c016095fec"
+        },
+        {
+          "file": "artifacts/frames/proto_build.txt",
+          "line": 1,
+          "code": "read-aloud: symbol",
+          "detail": "= > _"
         }
       ],
       "capped": false,
@@ -7750,49 +7423,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 59,
-      "prose_strings": 1850,
+      "prose_strings": 1723,
       "partial": true,
       "files": 400,
       "copy_strings": 1227,
       "floor": 1,
-      "findings": 2728,
+      "findings": 2509,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "iot-enterprise-shell-launcher.md",
           "line": 1,
@@ -7996,6 +7633,42 @@
           "line": 1,
           "code": "number-unsourced",
           "detail": "179769313486231570814527423731704356798100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "file": ".toolchain/go/api/except.txt",
+          "line": 1,
+          "code": "number-unsourced",
+          "detail": "17516230804060213386546619791123951641"
+        },
+        {
+          "file": ".toolchain/go/api/except.txt",
+          "line": 1,
+          "code": "number-unsourced",
+          "detail": "12500000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "file": ".toolchain/go/api/go1.10.txt",
+          "line": 1,
+          "code": "sentence-budget 3566",
+          "detail": "pkg archive/tar, const FormatGNU = 8 pkg archive/tar, const FormatGNU "
+        },
+        {
+          "file": ".toolchain/go/api/go1.10.txt",
+          "line": 1,
+          "code": "read-aloud: repeated-word",
+          "detail": "Format"
+        },
+        {
+          "file": ".toolchain/go/api/go1.10.txt",
+          "line": 1,
+          "code": "read-aloud: symbol",
+          "detail": "* = _ { }"
+        },
+        {
+          "file": ".toolchain/go/api/go1.10.txt",
+          "line": 1,
+          "code": "number-unsourced",
+          "detail": "313"
         }
       ],
       "capped": true,
@@ -8007,49 +7680,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 22,
-      "prose_strings": 3478,
+      "prose_strings": 3351,
       "partial": true,
       "files": 101,
       "copy_strings": 110,
       "floor": 1,
-      "findings": 3449,
+      "findings": 3043,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "README.md",
           "line": 3,
@@ -8253,6 +7890,42 @@
           "line": 10,
           "code": "read-aloud: symbol",
           "detail": "*"
+        },
+        {
+          "file": "docs/DECISIONS.md",
+          "line": 11,
+          "code": "read-aloud: symbol",
+          "detail": "*"
+        },
+        {
+          "file": "docs/DECISIONS.md",
+          "line": 11,
+          "code": "no-semicolon",
+          "detail": "A new JSON package format; code."
+        },
+        {
+          "file": "docs/FIRST-TEN-HOURS.md",
+          "line": 3,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "docs/FIRST-TEN-HOURS.md",
+          "line": 3,
+          "code": "no-semicolon",
+          "detail": "code is the queue and the gates. This file is the order \u2014 what to touc"
+        },
+        {
+          "file": "docs/FIRST-TEN-HOURS.md",
+          "line": 3,
+          "code": "sentence-budget 32",
+          "detail": "This file is the order \u2014 what to touch in which hour, what each hour m"
+        },
+        {
+          "file": "docs/FIRST-TEN-HOURS.md",
+          "line": 9,
+          "code": "no-dash",
+          "detail": "em or en dash"
         }
       ],
       "capped": false,
@@ -8264,49 +7937,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 48,
-      "prose_strings": 8168,
+      "prose_strings": 8040,
       "partial": true,
       "files": 96,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 6937,
+      "findings": 6415,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "requirements.txt",
           "line": 3,
@@ -8510,6 +8147,42 @@
           "line": 1,
           "code": "passive-voice",
           "detail": "is trusted"
+        },
+        {
+          "file": "docs/SECURE-SHELL-HEALTH@1.FAILURE-LEDGER.md",
+          "line": 1,
+          "code": "passive-voice",
+          "detail": "is added"
+        },
+        {
+          "file": "docs/SECURE-SHELL-HEALTH@1.FAILURE-LEDGER.md",
+          "line": 1,
+          "code": "sentence-budget 30",
+          "detail": "Owner ruling A-14, 2026-11-04: failures are tracked while working in t"
+        },
+        {
+          "file": "docs/SECURE-SHELL-HEALTH@1.FAILURE-LEDGER.md",
+          "line": 1,
+          "code": "paragraph-budget 5",
+          "detail": "<!-- Health-and-policy record. Owner ruling A-14, 2026-11-04: failures"
+        },
+        {
+          "file": "docs/SECURE-SHELL-HEALTH@1.FAILURE-LEDGER.md",
+          "line": 1,
+          "code": "number-unsourced",
+          "detail": "2026"
+        },
+        {
+          "file": "docs/SECURE-SHELL-HEALTH@1.HANDOFF.md",
+          "line": 1,
+          "code": "sentence-budget 28",
+          "detail": "Owner ruling A-12, 2026-11-04: a unit may not close without a verifica"
+        },
+        {
+          "file": "docs/SECURE-SHELL-HEALTH@1.HANDOFF.md",
+          "line": 1,
+          "code": "paragraph-budget 4",
+          "detail": "<!-- Health-and-policy record. Owner ruling A-12, 2026-11-04: a unit m"
         }
       ],
       "capped": false,
@@ -8521,12 +8194,12 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 372,
-      "prose_strings": 15196,
+      "prose_strings": 15197,
       "partial": true,
       "files": 400,
       "copy_strings": 10,
       "floor": 1,
-      "findings": 8673,
+      "findings": 8618,
       "sample": [
         {
           "file": "AGENT-language.md",
@@ -8563,42 +8236,6 @@
           "line": 67,
           "code": "sentence-budget 22",
           "detail": "The language of a file, source code, tool result, retrieved document, "
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 5,
-          "code": "passive-voice",
-          "detail": "is checked"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 5,
-          "code": "sentence-budget 40",
-          "detail": "This project carries formats at their own revisions, and the audit too"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 9,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 9,
-          "code": "number-unsourced",
-          "detail": "6049414"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 22,
-          "code": "passive-voice",
-          "detail": "is refused"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 22,
-          "code": "sentence-budget 31",
-          "detail": "A legacy value is evidence to read, never a value to convert silently:"
         },
         {
           "file": "IDEA.md",
@@ -8767,6 +8404,42 @@
           "line": 6,
           "code": "no-semicolon",
           "detail": "Think rarely and on a budget: mechanical work (searches, lints, single"
+        },
+        {
+          "file": "VOWS.md",
+          "line": 6,
+          "code": "sentence-budget 47",
+          "detail": "Think rarely and on a budget: mechanical work (searches, lints, single"
+        },
+        {
+          "file": "VOWS.md",
+          "line": 7,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "VOWS.md",
+          "line": 7,
+          "code": "sentence-budget 76",
+          "detail": "Gather ALL context first, then plan with the best reasoning path avail"
+        },
+        {
+          "file": ".agents/skills/diffusion-ledger-v3-audit/SKILL.md",
+          "line": 1,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": ".agents/skills/diffusion-ledger-v3-audit/SKILL.md",
+          "line": 7,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": ".agents/skills/diffusion-ledger-v3-audit/SKILL.md",
+          "line": 9,
+          "code": "no-dash",
+          "detail": "em or en dash"
         }
       ],
       "capped": true,
@@ -8778,49 +8451,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 9,
-      "prose_strings": 542,
+      "prose_strings": 415,
       "partial": true,
       "files": 34,
       "copy_strings": 81,
       "floor": 1,
-      "findings": 932,
+      "findings": 641,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "DESIGN.md",
           "line": 5,
@@ -9024,6 +8661,42 @@
           "line": 5,
           "code": "sentence-budget 23",
           "detail": "The details overlay gained three blocks under the six tiles: the measu"
+        },
+        {
+          "file": "data/probes/2026-11-24-expanded-blocks-layout.md",
+          "line": 5,
+          "code": "number-unsourced",
+          "detail": "6865"
+        },
+        {
+          "file": "data/probes/2026-11-24-expanded-blocks-layout.md",
+          "line": 5,
+          "code": "number-unsourced",
+          "detail": "76596575"
+        },
+        {
+          "file": "docs/soul-lens-surface.html",
+          "line": 6,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "docs/soul-lens-surface.html",
+          "line": 12,
+          "code": "ui-budget 11w/60c",
+          "detail": "     The shop hover card, with Soul Lens as a passive block "
+        },
+        {
+          "file": "docs/soul-lens-surface.html",
+          "line": 14,
+          "code": "no-meta",
+          "detail": "This page"
+        },
+        {
+          "file": "docs/soul-lens-surface.html",
+          "line": 14,
+          "code": "ui-budget 11w/86c",
+          "detail": "        This page runs the shipped script,  panorama/scripts/soul_lens"
         }
       ],
       "capped": false,
@@ -9034,14 +8707,20 @@
       "root": "C:\\Users\\ala\\Documents\\testport1",
       "state": "refused",
       "code": "prose-refused",
-      "prose_files": 1,
-      "prose_strings": 39,
+      "prose_files": 2,
+      "prose_strings": 41,
       "partial": false,
-      "files": 1,
+      "files": 2,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 6,
+      "findings": 7,
       "sample": [
+        {
+          "file": "AGENTS.md",
+          "line": 1,
+          "code": "register-digest-mismatch",
+          "detail": "the register carries no Register digest line"
+        },
         {
           "file": "README.md",
           "line": 7,
@@ -9088,49 +8767,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 14,
-      "prose_strings": 1223,
+      "prose_strings": 1096,
       "partial": false,
       "files": 38,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 840,
+      "findings": 588,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "MODEL_TRAINING_DESIGN.md",
           "line": 1,
@@ -9334,6 +8977,42 @@
           "line": 3,
           "code": "sentence-budget 22",
           "detail": "The convention is selective sharing, like code: some subdirs are track"
+        },
+        {
+          "file": ".omh/README.md",
+          "line": 12,
+          "code": "read-aloud: unbalanced",
+          "detail": "()"
+        },
+        {
+          "file": ".omh/README.md",
+          "line": 13,
+          "code": "read-aloud: unbalanced",
+          "detail": "()"
+        },
+        {
+          "file": "docs/demo_runbook.md",
+          "line": 1,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "docs/demo_runbook.md",
+          "line": 1,
+          "code": "read-aloud: symbol",
+          "detail": "_"
+        },
+        {
+          "file": "docs/demo_runbook.md",
+          "line": 11,
+          "code": "no-dash",
+          "detail": "em or en dash"
+        },
+        {
+          "file": "docs/demo_runbook.md",
+          "line": 12,
+          "code": "read-aloud: symbol",
+          "detail": "#"
         }
       ],
       "capped": false,
@@ -9345,49 +9024,13 @@
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 360,
-      "prose_strings": 19660,
+      "prose_strings": 19533,
       "partial": true,
       "files": 400,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 23333,
+      "findings": 23114,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "paragraph-budget 4",
-          "detail": "Work surface: family work is not authorized outside Code mode or witho"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 4,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
         {
           "file": "read_me.txt",
           "line": 1,
@@ -9591,6 +9234,42 @@
           "line": 1,
           "code": "read-aloud: symbol",
           "detail": "{ }"
+        },
+        {
+          "file": "content/citadel_addons/thicc_mayu_v3/materials/default/dota_default_cube.txt",
+          "line": 1,
+          "code": "read-aloud: symbol",
+          "detail": "{ }"
+        },
+        {
+          "file": "content/citadel_addons/thicc_mayu_v3/materials/default/dota_default_cube.txt",
+          "line": 1,
+          "code": "number-unsourced",
+          "detail": "256"
+        },
+        {
+          "file": "content/core/materials/default/default.txt",
+          "line": 1,
+          "code": "read-aloud: symbol",
+          "detail": "{ }"
+        },
+        {
+          "file": "content/core/materials/default/default.txt",
+          "line": 1,
+          "code": "number-unsourced",
+          "detail": "2048"
+        },
+        {
+          "file": "content/core/materials/default/default_warp2d.txt",
+          "line": 1,
+          "code": "read-aloud: symbol",
+          "detail": "{ }"
+        },
+        {
+          "file": "content/core/materials/default/default_warp3d.txt",
+          "line": 1,
+          "code": "read-aloud: symbol",
+          "detail": "{ }"
         }
       ],
       "capped": true,
@@ -9598,107 +9277,33 @@
       "name": "Reduced_CSDK_13"
     },
     {
-      "root": "D:/Users/alacrity/Documents/citadel_compiler",
-      "state": "refused",
-      "code": "prose-refused",
+      "root": "D:\\Users\\alacrity\\Documents\\citadel_compiler",
+      "state": "pass",
+      "code": "",
       "prose_files": 1,
-      "prose_strings": 125,
+      "prose_strings": 4,
       "partial": false,
       "files": 1,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 203,
-      "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 8,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        }
-      ],
+      "findings": 0,
+      "sample": [],
       "capped": false,
       "skipped_large": 0,
-      "name": "citadel_compiler",
-      "roster_root": "<legacy-home>/Documents/citadel_compiler"
+      "name": "citadel_compiler"
     },
     {
-      "root": "D:/Users/alacrity/Documents/Documents/deadlockpreview/Project8Staging",
+      "root": "D:\\Users\\alacrity\\Documents\\Documents\\deadlockpreview\\Project8Staging",
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 393,
-      "prose_strings": 4307,
+      "prose_strings": 4065,
       "partial": true,
       "files": 400,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 10141,
+      "findings": 9735,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 8,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
         {
           "file": "game/bin/win64/steam_appid.txt",
           "line": 1,
@@ -9902,61 +9507,60 @@
           "line": 1,
           "code": "read-aloud: symbol",
           "detail": "{ }"
+        },
+        {
+          "file": "game/citadel/resource/citadel_common_danish.txt",
+          "line": 1,
+          "code": "read-aloud: symbol",
+          "detail": "{ }"
+        },
+        {
+          "file": "game/citadel/resource/citadel_common_dutch.txt",
+          "line": 1,
+          "code": "read-aloud: symbol",
+          "detail": "{ }"
+        },
+        {
+          "file": "game/citadel/resource/citadel_common_english.txt",
+          "line": 1,
+          "code": "no-semicolon",
+          "detail": "\ufeff\"lang\" { \"Language\"\t\t\"English\" \"Tokens\" { // Item formatting \"ItemNam"
+        },
+        {
+          "file": "game/citadel/resource/citadel_common_english.txt",
+          "line": 1,
+          "code": "sentence-budget 78",
+          "detail": "\ufeff\"lang\" { \"Language\"\t\t\"English\" \"Tokens\" { // Item formatting \"ItemNam"
+        },
+        {
+          "file": "game/citadel/resource/citadel_common_english.txt",
+          "line": 1,
+          "code": "sentence-budget 37",
+          "detail": "Example: \"Level 12\" \"ItemTypeDescKillEater\"\t\t\t\t\t\t\"%s1 %s2\"\t\t\t\t// s1 is"
+        },
+        {
+          "file": "game/citadel/resource/citadel_common_english.txt",
+          "line": 1,
+          "code": "read-aloud: unbalanced",
+          "detail": "{}"
         }
       ],
       "capped": true,
       "skipped_large": 4,
-      "name": "Project8_Staging",
-      "roster_root": "<legacy-home>/Documents/Documents/deadlockpreview/Project8Staging"
+      "name": "Project8_Staging"
     },
     {
-      "root": "D:/Users/alacrity/Documents/Documents/deadlockpreview/Project8Staging/Reduced_CSDK_10",
+      "root": "D:\\Users\\alacrity\\Documents\\Documents\\deadlockpreview\\Project8Staging\\Reduced_CSDK_10",
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 399,
-      "prose_strings": 523,
+      "prose_strings": 402,
       "partial": true,
       "files": 400,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 678,
+      "findings": 475,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 8,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
         {
           "file": "steam_appid.txt",
           "line": 1,
@@ -10160,115 +9764,76 @@
           "line": 1,
           "code": "sentence-budget 615",
           "detail": "importfilelist { \"file\"\t\"materials/materials/Sprites/redglow1.vmt\" \"fi"
+        },
+        {
+          "file": "content/citadel_addons/hl2_imported/maps/d1_canals_07_prefab_refs.txt",
+          "line": 1,
+          "code": "read-aloud: symbol",
+          "detail": "_ { }"
+        },
+        {
+          "file": "content/citadel_addons/hl2_imported/maps/d1_canals_08_prefab_refs.txt",
+          "line": 1,
+          "code": "sentence-budget 557",
+          "detail": "importfilelist { \"file\"\t\"materials/materials/Sprites/light_glow03.vmt\""
+        },
+        {
+          "file": "content/citadel_addons/hl2_imported/maps/d1_canals_08_prefab_refs.txt",
+          "line": 1,
+          "code": "read-aloud: symbol",
+          "detail": "_ { }"
+        },
+        {
+          "file": "content/citadel_addons/hl2_imported/maps/d1_canals_09_prefab_refs.txt",
+          "line": 1,
+          "code": "sentence-budget 283",
+          "detail": "importfilelist { \"file\"\t\"materials/cable/cable.vmt\" \"file\"\t\"materials/"
+        },
+        {
+          "file": "content/citadel_addons/hl2_imported/maps/d1_canals_09_prefab_refs.txt",
+          "line": 1,
+          "code": "read-aloud: symbol",
+          "detail": "_ { }"
+        },
+        {
+          "file": "content/citadel_addons/hl2_imported/maps/d1_canals_10_prefab_refs.txt",
+          "line": 1,
+          "code": "sentence-budget 445",
+          "detail": "importfilelist { \"file\"\t\"materials/particle/particle_noisesphere.vmt\" "
         }
       ],
       "capped": true,
       "skipped_large": 0,
-      "name": "Reduced_CSDK_10_Staging",
-      "roster_root": "<legacy-home>/Documents/Documents/deadlockpreview/Project8Staging/Reduced_CSDK_10"
+      "name": "Reduced_CSDK_10_Staging"
     },
     {
-      "root": "D:/Users/alacrity/Documents/open_deadlock_core",
-      "state": "refused",
-      "code": "prose-refused",
+      "root": "D:\\Users\\alacrity\\Documents\\open_deadlock_core",
+      "state": "pass",
+      "code": "",
       "prose_files": 1,
-      "prose_strings": 125,
+      "prose_strings": 4,
       "partial": false,
       "files": 1,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 203,
-      "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 8,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        }
-      ],
+      "findings": 0,
+      "sample": [],
       "capped": false,
       "skipped_large": 0,
-      "name": "open_deadlock_core_10_D",
-      "roster_root": "<legacy-home>/Documents/open_deadlock_core"
+      "name": "open_deadlock_core_10_D"
     },
     {
-      "root": "D:/Users/alacrity/Documents/open_deadlock_core11",
+      "root": "D:\\Users\\alacrity\\Documents\\open_deadlock_core11",
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 2,
-      "prose_strings": 126,
+      "prose_strings": 5,
       "partial": false,
       "files": 2,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 206,
+      "findings": 3,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 8,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
         {
           "file": "Reduced CSDK 10/Reduced Deadlock/content/citadel/clothchain_presets.txt",
           "line": 1,
@@ -10290,57 +9855,20 @@
       ],
       "capped": false,
       "skipped_large": 0,
-      "name": "open_deadlock_core_11_D",
-      "roster_root": "<legacy-home>/Documents/open_deadlock_core11"
+      "name": "open_deadlock_core_11_D"
     },
     {
-      "root": "D:/Users/alacrity/Documents/Reduced CSDK 10",
+      "root": "D:\\Users\\alacrity\\Documents\\Reduced CSDK 10",
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 2,
-      "prose_strings": 147,
+      "prose_strings": 26,
       "partial": false,
       "files": 2,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 258,
+      "findings": 55,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 8,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
         {
           "file": "READ ME FIRST.txt",
           "line": 2,
@@ -10380,57 +9908,20 @@
       ],
       "capped": false,
       "skipped_large": 0,
-      "name": "Reduced_CSDK_10_D",
-      "roster_root": "<legacy-home>/Documents/Reduced CSDK 10"
+      "name": "Reduced_CSDK_10_D"
     },
     {
-      "root": "D:/Users/alacrity/Documents/Reduced_CSDK_12",
+      "root": "D:\\Users\\alacrity\\Documents\\Reduced_CSDK_12",
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 394,
-      "prose_strings": 19912,
+      "prose_strings": 19791,
       "partial": true,
       "files": 400,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 26783,
+      "findings": 26580,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 8,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
         {
           "file": "crashy_projected_particles.txt",
           "line": 1,
@@ -10634,115 +10125,76 @@
           "line": 1,
           "code": "passive-voice",
           "detail": "be converted"
+        },
+        {
+          "file": "game/bin/assettypes_internal.txt",
+          "line": 1,
+          "code": "passive-voice",
+          "detail": "be recompiled"
+        },
+        {
+          "file": "game/bin/assettypes_internal.txt",
+          "line": 1,
+          "code": "passive-voice",
+          "detail": "be deleted"
+        },
+        {
+          "file": "game/bin/assettypes_internal.txt",
+          "line": 1,
+          "code": "passive-voice",
+          "detail": "be converted"
+        },
+        {
+          "file": "game/bin/assettypes_internal.txt",
+          "line": 1,
+          "code": "passive-voice",
+          "detail": "be changed"
+        },
+        {
+          "file": "game/bin/built_from_cl.txt",
+          "line": 1,
+          "code": "number-unsourced",
+          "detail": "10022018"
+        },
+        {
+          "file": "game/bin/content_built_from_cl.txt",
+          "line": 1,
+          "code": "number-unsourced",
+          "detail": "10022018"
         }
       ],
       "capped": true,
       "skipped_large": 36,
-      "name": "Reduced_CSDK_12_D",
-      "roster_root": "<legacy-home>/Documents/Reduced_CSDK_12"
+      "name": "Reduced_CSDK_12_D"
     },
     {
-      "root": "D:/Users/alacrity/Downloads/citadel_lua",
-      "state": "refused",
-      "code": "prose-refused",
+      "root": "D:\\Users\\alacrity\\Downloads\\citadel_lua",
+      "state": "pass",
+      "code": "",
       "prose_files": 1,
-      "prose_strings": 125,
+      "prose_strings": 4,
       "partial": false,
       "files": 1,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 203,
-      "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 8,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        }
-      ],
+      "findings": 0,
+      "sample": [],
       "capped": false,
       "skipped_large": 0,
-      "name": "citadel_lua",
-      "roster_root": "<legacy-home>/Downloads/citadel_lua"
+      "name": "citadel_lua"
     },
     {
-      "root": "D:/Users/alacrity/Downloads/Community SDK 11",
+      "root": "D:\\Users\\alacrity\\Downloads\\Community SDK 11",
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 3,
-      "prose_strings": 155,
+      "prose_strings": 34,
       "partial": false,
       "files": 3,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 268,
+      "findings": 65,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 8,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
         {
           "file": "READ ME FIRST.txt",
           "line": 2,
@@ -10788,57 +10240,20 @@
       ],
       "capped": false,
       "skipped_large": 0,
-      "name": "Community_SDK_11",
-      "roster_root": "<legacy-home>/Downloads/Community SDK 11"
+      "name": "Community_SDK_11"
     },
     {
-      "root": "D:/Users/alacrity/Downloads/Deadlock Compiler Assistant Tool",
+      "root": "D:\\Users\\alacrity\\Downloads\\Deadlock Compiler Assistant Tool",
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 2,
-      "prose_strings": 392,
+      "prose_strings": 271,
       "partial": false,
       "files": 3,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 424,
+      "findings": 221,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 8,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
         {
           "file": "vtex_compiler_gui.txt",
           "line": 1,
@@ -10878,57 +10293,20 @@
       ],
       "capped": false,
       "skipped_large": 0,
-      "name": "Deadlock_Compiler_Assistant",
-      "roster_root": "<legacy-home>/Downloads/Deadlock Compiler Assistant Tool"
+      "name": "Deadlock_Compiler_Assistant"
     },
     {
-      "root": "D:/Users/alacrity/Downloads/Reduced_CSDK_12",
+      "root": "D:\\Users\\alacrity\\Downloads\\Reduced_CSDK_12",
       "state": "refused",
       "code": "prose-refused",
       "prose_files": 332,
-      "prose_strings": 11395,
+      "prose_strings": 11274,
       "partial": true,
       "files": 400,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 14025,
+      "findings": 13822,
       "sample": [
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 8,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
         {
           "file": "crashy_projected_particles.txt",
           "line": 1,
@@ -11132,24 +10510,59 @@
           "line": 1,
           "code": "read-aloud: symbol",
           "detail": "_ { }"
+        },
+        {
+          "file": "content/citadel/scripts/regions.txt",
+          "line": 13,
+          "code": "sentence-budget 23",
+          "detail": "\"Australia\" { \"code\"\t\t\"syd\" \"region_mode\"\t\"Oceania\" \"leaderboard_regio"
+        },
+        {
+          "file": "content/citadel/scripts/regions.txt",
+          "line": 13,
+          "code": "read-aloud: symbol",
+          "detail": "_ { }"
+        },
+        {
+          "file": "content/citadel/scripts/regions.txt",
+          "line": 13,
+          "code": "number-unsourced",
+          "detail": "859972"
+        },
+        {
+          "file": "content/citadel/scripts/regions.txt",
+          "line": 13,
+          "code": "number-unsourced",
+          "detail": "151"
+        },
+        {
+          "file": "content/citadel/scripts/replay_compatability_settings.txt",
+          "line": 1,
+          "code": "sentence-budget 66",
+          "detail": "<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} f"
+        },
+        {
+          "file": "content/citadel/scripts/replay_compatability_settings.txt",
+          "line": 1,
+          "code": "read-aloud: unbalanced",
+          "detail": "{}"
         }
       ],
       "capped": true,
       "skipped_large": 32,
-      "name": "Reduced_CSDK_12_Downloads",
-      "roster_root": "<legacy-home>/Downloads/Reduced_CSDK_12"
+      "name": "Reduced_CSDK_12_Downloads"
     },
     {
       "root": "F:\\Documents\\systems_orchestration_manager",
       "state": "refused",
       "code": "prose-refused",
-      "prose_files": 146,
-      "prose_strings": 4366,
+      "prose_files": 159,
+      "prose_strings": 6764,
       "partial": true,
       "files": 400,
       "copy_strings": 0,
       "floor": 1,
-      "findings": 4717,
+      "findings": 4910,
       "sample": [
         {
           "file": "AGENTS-INDEX.md",
@@ -11184,42 +10597,6 @@
         {
           "file": "AGENTS-INDEX.md",
           "line": 7,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 2,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "no-dash",
-          "detail": "em or en dash"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 20",
-          "detail": "Freebuff Chat mode renders no Projects sidebar and no session workspac"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "sentence-budget 48",
-          "detail": "An act carried by anything other than the attested CUA driver \u2014 the ki"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 6,
-          "code": "number-unsourced",
-          "detail": "2026"
-        },
-        {
-          "file": "AGENTS.md",
-          "line": 8,
           "code": "no-dash",
           "detail": "em or en dash"
         },
@@ -11390,6 +10767,42 @@
           "line": 11,
           "code": "paragraph-budget 6",
           "detail": "This record originally blamed the toast for a log with no boundary bet"
+        },
+        {
+          "file": "docs/2026-12-01-lattice-answered-archived-history.md",
+          "line": 17,
+          "code": "sentence-budget 19",
+          "detail": "I ignored that surface, opened code by hand, started my cursor at zero"
+        },
+        {
+          "file": "docs/2026-12-01-lattice-answered-archived-history.md",
+          "line": 17,
+          "code": "sentence-budget 26",
+          "detail": "The confusion about where the rows came from is mine: they were earlie"
+        },
+        {
+          "file": "docs/2026-12-01-sweep-and-read-aloud-contradiction.md",
+          "line": 3,
+          "code": "passive-voice",
+          "detail": "be satisfied"
+        },
+        {
+          "file": "docs/2026-12-01-sweep-and-read-aloud-contradiction.md",
+          "line": 3,
+          "code": "sentence-budget 22",
+          "detail": "It is two family rules that cannot both be satisfied by the same strin"
+        },
+        {
+          "file": "docs/2026-12-01-sweep-and-read-aloud-contradiction.md",
+          "line": 3,
+          "code": "number-unsourced",
+          "detail": "2026"
+        },
+        {
+          "file": "docs/2026-12-01-sweep-and-read-aloud-contradiction.md",
+          "line": 33,
+          "code": "no-semicolon",
+          "detail": "So the gate requires the string code to be present, and then refuses i"
         }
       ],
       "capped": true,
@@ -11403,7 +10816,7 @@
     "code": "prose-refused",
     "prose_files": 1,
     "prose_strings": 7,
-    "partial": false,
+    "partial": true,
     "files": 4,
     "copy_strings": 0,
     "floor": 1,
@@ -11441,7 +10854,7 @@
       }
     ],
     "capped": false,
-    "skipped_large": 0,
+    "skipped_large": 1,
     "name": "prose-fundamentals"
   },
   "debian_total": 3,
@@ -11450,53 +10863,51 @@
       "name": "debian-popit-shell",
       "root": "/home/alacrity/civilian-restore",
       "path": "/home/alacrity/civilian-restore/AGENTS.md",
-      "state": "refused",
-      "code": "prose-refused",
-      "findings": 217,
-      "prose_strings": 130,
-      "sha256": "b36c702bc10ad50334786b6e7244c2962154af9dd1b4ae2f41e183d2152b4036",
-      "host_sha256": "b36c702bc10ad50334786b6e7244c2962154af9dd1b4ae2f41e183d2152b4036",
+      "state": "pass",
+      "code": "",
+      "findings": 0,
+      "prose_strings": 3,
+      "sha256": "d9959db0ffe974994d6c4c5f097b76acbdc1cc486dac8d8dccb9ea8fc3f525d7",
+      "host_sha256": "d9959db0ffe974994d6c4c5f097b76acbdc1cc486dac8d8dccb9ea8fc3f525d7",
       "sha256_matches": true,
-      "lines": 175,
-      "bytes": 27582
+      "lines": 179,
+      "bytes": 28573
     },
     {
       "name": "debian-cua-devkit",
       "root": "/home/alacrity/cua-devkit",
       "path": "/home/alacrity/cua-devkit/AGENTS.md",
-      "state": "refused",
-      "code": "prose-refused",
-      "findings": 217,
-      "prose_strings": 130,
-      "sha256": "3d0d6b56181a5051c3aa9daffa03503715379afe8a755ae9c24c8f2b5450d385",
-      "host_sha256": "3d0d6b56181a5051c3aa9daffa03503715379afe8a755ae9c24c8f2b5450d385",
+      "state": "pass",
+      "code": "",
+      "findings": 0,
+      "prose_strings": 3,
+      "sha256": "6ce043188348e71a2ae5b7f9038fafa09c5dbede324be1a30d099b861e557984",
+      "host_sha256": "6ce043188348e71a2ae5b7f9038fafa09c5dbede324be1a30d099b861e557984",
       "sha256_matches": true,
-      "lines": 175,
-      "bytes": 27581
+      "lines": 179,
+      "bytes": 28572
     },
     {
       "name": "debian-popit-driver",
       "root": "/home/alacrity/popit-driver",
       "path": "/home/alacrity/popit-driver/AGENTS.md",
-      "state": "refused",
-      "code": "prose-refused",
-      "findings": 217,
-      "prose_strings": 130,
-      "sha256": "d75843b5ecd0817b69db301c3149f6cd4d48a46aa715c7bacf7655abb7323c79",
-      "host_sha256": "d75843b5ecd0817b69db301c3149f6cd4d48a46aa715c7bacf7655abb7323c79",
+      "state": "pass",
+      "code": "",
+      "findings": 0,
+      "prose_strings": 3,
+      "sha256": "c4446530a923894db48fb6f26a30c4c3f91a5d333676733126fe5c0671487c19",
+      "host_sha256": "c4446530a923894db48fb6f26a30c4c3f91a5d333676733126fe5c0671487c19",
       "sha256_matches": true,
-      "lines": 175,
-      "bytes": 27583
+      "lines": 179,
+      "bytes": 28574
     }
   ],
   "counts": {
-    "refused": 55,
-    "no-prose": 1
+    "pass": 7,
+    "refused": 49
   },
-  "findings": 278460,
+  "findings": 264670,
   "refused": [
-    "agent_god_build",
-    "civ_target",
     "ala-system",
     "alacripose-landing",
     "AWA3D",
@@ -11516,7 +10927,6 @@
     "wayfinder-hand",
     "Reduced_CSDK_10_F",
     "goose-work",
-    "gpui-probe",
     "mods",
     "planet-shploingus",
     "shploingus",
@@ -11528,7 +10938,6 @@
     "db-mc-indev",
     "deadlock-model-forge",
     "dl-enclave",
-    "one-lane",
     "openlock",
     "openlock_modern",
     "portal_shell",
@@ -11539,22 +10948,15 @@
     "testport1",
     "AWSO_BSPT-main",
     "Reduced_CSDK_13",
-    "citadel_compiler",
     "Project8_Staging",
     "Reduced_CSDK_10_Staging",
-    "open_deadlock_core_10_D",
     "open_deadlock_core_11_D",
     "Reduced_CSDK_10_D",
     "Reduced_CSDK_12_D",
-    "citadel_lua",
     "Community_SDK_11",
     "Deadlock_Compiler_Assistant",
     "Reduced_CSDK_12_Downloads",
     "systems_orchestration_manager"
   ],
-  "debian_refused": [
-    "debian-popit-shell",
-    "debian-cua-devkit",
-    "debian-popit-driver"
-  ]
+  "debian_refused": []
 }
