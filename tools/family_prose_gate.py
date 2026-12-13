@@ -552,6 +552,19 @@ def drawn_surface(path):
     return bool({part.lower() for part in path.parts} & COPY_DIRS)
 
 
+EVIDENCE_SUFFIXES = ('.out.txt', '.ocr.txt', '.session.txt')
+
+
+def evidence_surface(path):
+    """A machine transcript is evidence, and a gate never reads it as prose.
+
+    A file that records what a machine printed is kept byte for byte. A reader
+    reads it as a transcript, and rewriting it would falsify the record it holds.
+    It is counted in its own number, never as prose and never as a page.
+    """
+    return path.name.lower().endswith(EVIDENCE_SUFFIXES)
+
+
 def prose_surface(path):
     """Where prose lives: documents, drawn pages, and declared copy files.
 
@@ -559,6 +572,8 @@ def prose_surface(path):
     gate never reads it.  Reading every literal is what turned a rule set into a
     noise machine, and it also made a pass over 55 projects take minutes.
     """
+    if evidence_surface(path):
+        return False
     suffix = path.suffix.lower()
     if suffix in ('.md', '.txt') or suffix in ('.html', '.htm'):
         return True
@@ -739,10 +754,11 @@ def scan_project(root, floor=1, tracked_only=True):
     root = pathlib.Path(root)
     if not root.is_dir():
         return {'root': str(root), 'state': 'project-unreached', 'code': 'project-unreached',
-                'files': 0, 'prose_files': 0, 'prose_strings': 0,
+                'files': 0, 'prose_files': 0, 'prose_strings': 0, 'evidence_files': 0,
                 'copy_strings': 0, 'findings': 0, 'sample': []}
     files = 0
     prose_files = 0
+    evidence_files = 0
     copy_strings = 0
     prose_strings = 0
     total = 0
@@ -762,6 +778,8 @@ def scan_project(root, floor=1, tracked_only=True):
         files += 1
         if prose_surface(path):
             prose_files += 1
+        if evidence_surface(path):
+            evidence_files += 1
         found, counted, read = scan_file(path)
         copy_strings += counted
         prose_strings += read
@@ -773,20 +791,20 @@ def scan_project(root, floor=1, tracked_only=True):
     if prose_files == 0:
         return {'root': str(root), 'state': 'no-prose', 'code': 'no-prose-surface',
                 'partial': capped or skipped_large > 0,
-                'files': files, 'prose_files': 0, 'prose_strings': 0,
+                'files': files, 'prose_files': 0, 'prose_strings': 0, 'evidence_files': evidence_files,
                 'copy_strings': 0, 'floor': floor,
                 'findings': 0, 'sample': [], 'capped': capped,
                 'skipped_large': skipped_large}
     partial = capped or skipped_large > 0
     if prose_strings < floor:
         return {'root': str(root), 'state': 'refused', 'code': 'gate-blinded',
-                'prose_files': prose_files, 'prose_strings': prose_strings,
+                'prose_files': prose_files, 'prose_strings': prose_strings, 'evidence_files': evidence_files,
                 'partial': partial,
                 'files': files, 'copy_strings': copy_strings, 'floor': floor,
                 'findings': total, 'sample': sample, 'capped': capped,
                 'skipped_large': skipped_large}
     return {'root': str(root), 'state': 'pass' if total == 0 else 'refused',
-            'code': '' if total == 0 else 'prose-refused', 'prose_files': prose_files,
+            'code': '' if total == 0 else 'prose-refused', 'prose_files': prose_files, 'evidence_files': evidence_files,
             'prose_strings': prose_strings, 'partial': partial,
             'files': files, 'copy_strings': copy_strings, 'floor': floor,
             'findings': total, 'sample': sample, 'capped': capped,
@@ -887,6 +905,9 @@ def selftest():
     if base.exists():
         shutil.rmtree(base)
     (base / 'docs').mkdir(parents=True)
+    (base / 'docs' / 'session.out.txt').write_text(
+        '  1 | IWALID_REQUEST; unknown block' + chr(10) + '  2 | a dash ' + chr(8212) + ' and a semicolon; here' + chr(10),
+        encoding='utf-8')
     def fixture_block(body, digest=None):
         block = (FIXTURE_BEGIN + chr(10) + chr(10) + body + chr(10) + chr(10) +
                  '**Header digest:** `blake3:' + '0' * 64 + '`' + chr(10) + FIXTURE_END)
@@ -962,19 +983,21 @@ def selftest():
                                  'held': any(rule == 'register-digest-mismatch' for rule in bad_rules)}
     sql_hits, _, _ = scan_file(base / 'docs' / 'query.py')
     page = scan_project(base, 1, tracked_only=False)
+    transcript_hits, _, _ = scan_file(base / 'docs' / 'session.out.txt')
     rewritten = rewrite('One clause here' + chr(8212) + 'another; third')
     banned = check_text(1, 'This is really very robust and seamless and powerful.', False)
     label = [code for _, code, _ in check_text(1, 'CSDK13', True)]
     banned_codes = [code for _, code, _ in banned]
     leftover = control_bytes()
     every_rule_held = all(row['held'] for row in observed.values())
-    state = 'pass' if (every_rule_held and not sql_hits and page['state'] == 'refused'
+    state = 'pass' if (every_rule_held and not sql_hits and not transcript_hits
+                       and page.get('evidence_files') == 1 and page['state'] == 'refused'
                        and rewritten['changed'] and chr(8212) not in rewritten['after']
                        and any(code.startswith('word: robust') for code in banned_codes)
                        and any(code == 'read-aloud: token' for code in label)
                        and not leftover) else 'refused'
     shutil.rmtree(base)
-    return {'cases': observed, 'sql_findings': len(sql_hits),
+    return {'cases': observed, 'sql_findings': len(sql_hits), 'evidence_files': page.get('evidence_files'),
             'banned': banned_codes, 'label': label, 'control_bytes': leftover,
             'page': page['state'], 'rewrite': rewritten['after'], 'state': state}
 
