@@ -553,7 +553,8 @@ def drawn_surface(path):
 
 
 EVIDENCE_MARKS = ('line', 'out', 'ocr', 'session')
-EVIDENCE_NAME = r'(?:^|[.-])(?:%s)\.[a-z0-9]+$' % '|'.join(EVIDENCE_MARKS)
+EVIDENCE_TEXT = ('txt',)
+EVIDENCE_NAME = r'[.-](?:%s)\.(?:%s)$' % ('|'.join(EVIDENCE_MARKS), '|'.join(EVIDENCE_TEXT))
 
 
 def evidence_surface(path):
@@ -919,6 +920,13 @@ def selftest():
     (base / 'docs' / 'carries-the-word.md').write_text(
         'The gate reads this paragraph as prose because the word line sits here; and it must refuse.' + chr(10),
         encoding='utf-8')
+    # A page is never a record, whatever its name says.
+    (base / 'docs' / 'release-out.md').write_text(
+        'This page carries our prose and its name says out; it must refuse.' + chr(10),
+        encoding='utf-8')
+    (base / 'docs' / 'read-line.md').write_text(
+        'This second page carries our prose and its name says line; it must refuse.' + chr(10),
+        encoding='utf-8')
     (base / 'docs' / 'session.out.txt').write_text(
         '  1 | IWALID_REQUEST; unknown block' + chr(10) + '  2 | a dash ' + chr(8212) + ' and a semicolon; here' + chr(10),
         encoding='utf-8')
@@ -1002,6 +1010,8 @@ def selftest():
     shaped_hits = sum(len(scan_file(base / 'docs' / shape)[0])
                       for shape in ('x.out.txt', 'x.ocr.txt', 'x.session.txt', 'x.line.txt', 'lattice-line.txt'))
     carries_hits, _, _ = scan_file(base / 'docs' / 'carries-the-word.md')
+    page_named_hits = (len(scan_file(base / 'docs' / 'release-out.md')[0]) +
+                       len(scan_file(base / 'docs' / 'read-line.md')[0]))
     rewritten = rewrite('One clause here' + chr(8212) + 'another; third')
     banned = check_text(1, 'This is really very robust and seamless and powerful.', False)
     label = [code for _, code, _ in check_text(1, 'CSDK13', True)]
@@ -1009,7 +1019,8 @@ def selftest():
     leftover = control_bytes()
     every_rule_held = all(row['held'] for row in observed.values())
     state = 'pass' if (every_rule_held and not sql_hits and not transcript_hits and not line_hits
-                       and shaped_hits == 0 and carries_hits
+                       and shaped_hits == 0 and carries_hits and page_named_hits
+                       and len(carries_hits) >= 1
                        and page.get('evidence_files') == 7 and page['state'] == 'refused'
                        and rewritten['changed'] and chr(8212) not in rewritten['after']
                        and any(code.startswith('word: robust') for code in banned_codes)
