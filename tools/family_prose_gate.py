@@ -552,7 +552,8 @@ def drawn_surface(path):
     return bool({part.lower() for part in path.parts} & COPY_DIRS)
 
 
-EVIDENCE_SUFFIXES = ('.out.txt', '.ocr.txt', '.session.txt', '.line.txt')
+EVIDENCE_MARKS = ('line', 'out', 'ocr', 'session')
+EVIDENCE_NAME = r'(?:^|[.-])(?:%s)\.[a-z0-9]+$' % '|'.join(EVIDENCE_MARKS)
 
 
 def evidence_surface(path):
@@ -563,7 +564,7 @@ def evidence_surface(path):
     rewriting it would falsify it. It is counted in its own number, never as
     prose and never as a page.
     """
-    return path.name.lower().endswith(EVIDENCE_SUFFIXES)
+    return bool(re.search(EVIDENCE_NAME, path.name.lower()))
 
 
 def prose_surface(path):
@@ -909,6 +910,15 @@ def selftest():
     (base / 'docs' / 'owner.line.txt').write_text(
         '  1 | the owner said this sentence is long and it carries a semicolon; and a dash ' + chr(8212) + ' here' + chr(10),
         encoding='utf-8')
+    # One file for each shape the rule covers: a dot join and a dash join.
+    for shape in ('x.out.txt', 'x.ocr.txt', 'x.session.txt', 'x.line.txt', 'lattice-line.txt'):
+        (base / 'docs' / shape).write_text(
+            'Owner: this record sentence is long and it carries a semicolon; and a dash ' + chr(8212) + ' here' + chr(10),
+            encoding='utf-8')
+    # A file that only carries the word in its name holds our prose, so it refuses.
+    (base / 'docs' / 'carries-the-word.md').write_text(
+        'The gate reads this paragraph as prose because the word line sits here; and it must refuse.' + chr(10),
+        encoding='utf-8')
     (base / 'docs' / 'session.out.txt').write_text(
         '  1 | IWALID_REQUEST; unknown block' + chr(10) + '  2 | a dash ' + chr(8212) + ' and a semicolon; here' + chr(10),
         encoding='utf-8')
@@ -989,6 +999,9 @@ def selftest():
     page = scan_project(base, 1, tracked_only=False)
     transcript_hits, _, _ = scan_file(base / 'docs' / 'session.out.txt')
     line_hits, _, _ = scan_file(base / 'docs' / 'owner.line.txt')
+    shaped_hits = sum(len(scan_file(base / 'docs' / shape)[0])
+                      for shape in ('x.out.txt', 'x.ocr.txt', 'x.session.txt', 'x.line.txt', 'lattice-line.txt'))
+    carries_hits, _, _ = scan_file(base / 'docs' / 'carries-the-word.md')
     rewritten = rewrite('One clause here' + chr(8212) + 'another; third')
     banned = check_text(1, 'This is really very robust and seamless and powerful.', False)
     label = [code for _, code, _ in check_text(1, 'CSDK13', True)]
@@ -996,7 +1009,8 @@ def selftest():
     leftover = control_bytes()
     every_rule_held = all(row['held'] for row in observed.values())
     state = 'pass' if (every_rule_held and not sql_hits and not transcript_hits and not line_hits
-                       and page.get('evidence_files') == 2 and page['state'] == 'refused'
+                       and shaped_hits == 0 and carries_hits
+                       and page.get('evidence_files') == 7 and page['state'] == 'refused'
                        and rewritten['changed'] and chr(8212) not in rewritten['after']
                        and any(code.startswith('word: robust') for code in banned_codes)
                        and any(code == 'read-aloud: token' for code in label)
