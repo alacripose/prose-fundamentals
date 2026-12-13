@@ -552,15 +552,16 @@ def drawn_surface(path):
     return bool({part.lower() for part in path.parts} & COPY_DIRS)
 
 
-EVIDENCE_SUFFIXES = ('.out.txt', '.ocr.txt', '.session.txt')
+EVIDENCE_SUFFIXES = ('.out.txt', '.ocr.txt', '.session.txt', '.line.txt')
 
 
 def evidence_surface(path):
     """A machine transcript is evidence, and a gate never reads it as prose.
 
-    A file that records what a machine printed is kept byte for byte. A reader
-    reads it as a transcript, and rewriting it would falsify the record it holds.
-    It is counted in its own number, never as prose and never as a page.
+    A file that records what a machine printed, or another person's words,
+    byte for byte, is kept as it stands. A reader reads it as a record, and
+    rewriting it would falsify it. It is counted in its own number, never as
+    prose and never as a page.
     """
     return path.name.lower().endswith(EVIDENCE_SUFFIXES)
 
@@ -905,6 +906,9 @@ def selftest():
     if base.exists():
         shutil.rmtree(base)
     (base / 'docs').mkdir(parents=True)
+    (base / 'docs' / 'owner.line.txt').write_text(
+        '  1 | the owner said this sentence is long and it carries a semicolon; and a dash ' + chr(8212) + ' here' + chr(10),
+        encoding='utf-8')
     (base / 'docs' / 'session.out.txt').write_text(
         '  1 | IWALID_REQUEST; unknown block' + chr(10) + '  2 | a dash ' + chr(8212) + ' and a semicolon; here' + chr(10),
         encoding='utf-8')
@@ -984,14 +988,15 @@ def selftest():
     sql_hits, _, _ = scan_file(base / 'docs' / 'query.py')
     page = scan_project(base, 1, tracked_only=False)
     transcript_hits, _, _ = scan_file(base / 'docs' / 'session.out.txt')
+    line_hits, _, _ = scan_file(base / 'docs' / 'owner.line.txt')
     rewritten = rewrite('One clause here' + chr(8212) + 'another; third')
     banned = check_text(1, 'This is really very robust and seamless and powerful.', False)
     label = [code for _, code, _ in check_text(1, 'CSDK13', True)]
     banned_codes = [code for _, code, _ in banned]
     leftover = control_bytes()
     every_rule_held = all(row['held'] for row in observed.values())
-    state = 'pass' if (every_rule_held and not sql_hits and not transcript_hits
-                       and page.get('evidence_files') == 1 and page['state'] == 'refused'
+    state = 'pass' if (every_rule_held and not sql_hits and not transcript_hits and not line_hits
+                       and page.get('evidence_files') == 2 and page['state'] == 'refused'
                        and rewritten['changed'] and chr(8212) not in rewritten['after']
                        and any(code.startswith('word: robust') for code in banned_codes)
                        and any(code == 'read-aloud: token' for code in label)
