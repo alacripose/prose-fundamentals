@@ -588,6 +588,9 @@ def requested(text, asked):
     return body in asked
 
 
+_REQUESTS_CONTEXT = None
+
+
 def drawn_surface(path):
     """A drawn string is copy on a surface a person sees, not every literal."""
     if path.suffix.lower() in ('.html', '.htm'):
@@ -706,13 +709,15 @@ def document_findings(number, text, lines, rows, terms):
     return findings
 
 
-def scan_file(path, asked=None, has_register=False):
+def scan_file(path, asked=None, has_register=None):
     """Return the findings, the drawn copy strings, and the prose strings read.
 
     The floor is applied to prose strings, not to drawn copy.  A project whose
     prose is documents has no labels at all, and calling that a blinded extractor
     was the gate's own error, not the project's.
     """
+    if asked is None and has_register is None:
+        asked, has_register = _REQUESTS_CONTEXT if _REQUESTS_CONTEXT is not None else ([], False)
     if not prose_surface(path):
         return [], 0, 0
     items = extract(path)
@@ -807,6 +812,8 @@ def scan_project(root, floor=1, tracked_only=True):
                 'copy_strings': 0, 'findings': 0, 'sample': []}
     asked, register_path = request_register(root)
     has_register = register_path is not None
+    global _REQUESTS_CONTEXT
+    _REQUESTS_CONTEXT = (asked, has_register)
     files = 0
     prose_files = 0
     evidence_files = 0
@@ -831,7 +838,7 @@ def scan_project(root, floor=1, tracked_only=True):
             prose_files += 1
         if evidence_surface(path):
             evidence_files += 1
-        found, counted, read = scan_file(path, asked, has_register)
+        found, counted, read = scan_file(path)
         copy_strings += counted
         prose_strings += read
         total += len(found)
@@ -862,12 +869,12 @@ def scan_project(root, floor=1, tracked_only=True):
                 'findings': total, 'sample': sample, 'capped': capped,
                 'skipped_large': skipped_large}
     return {'root': str(root), 'state': 'pass' if total == 0 else 'refused',
-            'code': '' if total == 0 else 'prose-refused', 'prose_files': prose_files,
-            'evidence_files': evidence_files,
+            'code': '' if total == 0 else 'prose-refused', 'prose_files': prose_files, 'evidence_files': evidence_files,
             'prose_strings': prose_strings, 'partial': partial,
             'files': files, 'copy_strings': copy_strings, 'floor': floor,
             'findings': total, 'sample': sample, 'capped': capped,
             'skipped_large': skipped_large}
+
 
 EXPAND = {'<drive-F>': 'F:', '<home>': 'C:/Users/ala', '<legacy-home>': 'D:/Users/alacrity'}
 
@@ -1112,6 +1119,9 @@ def selftest():
     whole_rules = sorted({row['code'] for row in whole_page.get('sample', [])})
     observed['whole-surface'] = {'expected': [], 'rules': whole_rules,
                                  'held': whole_page.get('state') == 'pass' and whole_page.get('findings') == 0}
+    observed['exact-match'] = {'expected': [], 'rules': [],
+                              'held': requested('  PICK   a pair ', ['pick a pair']) and
+                                      not requested('Pick a pair', ['pick'])}
     absent_page = scan_project(no_register_root, 1, tracked_only=False)
     absent_rules = sorted({row['code'] for row in absent_page.get('sample', [])})
     observed['copy-register-absent'] = {'expected': ['copy-register-absent', 'unasked-for'],
@@ -1126,8 +1136,6 @@ def selftest():
     carries_hits, _, _ = scan_file(base / 'docs' / 'carries-the-word.md')
     page_named_hits = (len(scan_file(base / 'docs' / 'release-out.md')[0]) +
                        len(scan_file(base / 'docs' / 'read-line.md')[0]))
-    exact_match = (requested('  PICK   a pair ', ['pick a pair']) and
-                   not requested('Pick a pair', ['pick']))
     rewritten = rewrite('One clause here' + chr(8212) + 'another; third')
     banned = check_text(1, 'This is really very robust and seamless and powerful.', False)
     label = [code for _, code, _ in check_text(1, 'CSDK13', True)]
@@ -1136,7 +1144,7 @@ def selftest():
     every_rule_held = all(row['held'] for row in observed.values())
     state = 'pass' if (every_rule_held and not sql_hits and not transcript_hits and not line_hits
                        and shaped_hits == 0 and carries_hits and page_named_hits
-                       and len(carries_hits) >= 1 and exact_match
+                       and len(carries_hits) >= 1
                        and page.get('evidence_files') == 7 and page['state'] == 'refused'
                        and rewritten['changed'] and chr(8212) not in rewritten['after']
                        and any(code.startswith('word: robust') for code in banned_codes)
