@@ -543,6 +543,38 @@ def check_text(number, raw_text, is_copy):
 COPY_DIRS = {'ui', 'cmd', 'templates', 'copy', 'strings', 'web',
              'locales', 'locale', 'i18n', 'lang', 'messages'}
 COPY_PREFIXES = ('ui_', 'copy_', 'strings_', 'labels')
+REQUEST_FILES = ('prose-requests.json', '.agents/prose-requests.json')
+
+
+def request_register(root):
+    """The strings this project was asked to carry, from its own register."""
+    root = pathlib.Path(root)
+    for name in REQUEST_FILES:
+        path = root / name
+        if not path.is_file():
+            continue
+        try:
+            data = json.loads(path.read_text(encoding='utf-8', errors='replace'))
+        except (OSError, ValueError):
+            return [], path
+        rows = data.get('requests') if isinstance(data, dict) else data
+        asked = []
+        for row in rows if isinstance(rows, list) else []:
+            value = row.get('string') if isinstance(row, dict) else row
+            if isinstance(value, str) and value.strip():
+                asked.append(' '.join(value.split()).lower())
+        return asked, path
+    return [], None
+
+
+def requested(text, asked):
+    """A string is requested when the register names it, or asks for the whole surface."""
+    if not asked:
+        return False
+    body = text.lower()
+    if '*' in asked:
+        return True
+    return any(entry.strip('%') in body for entry in asked)
 
 
 def drawn_surface(path):
@@ -645,7 +677,7 @@ def document_findings(number, text, lines, rows, terms):
     return findings
 
 
-def scan_file(path):
+def scan_file(path, asked=None, has_register=False):
     """Return the findings, the drawn copy strings, and the prose strings read.
 
     The floor is applied to prose strings, not to drawn copy.  A project whose
@@ -678,6 +710,8 @@ def scan_file(path):
     for number, text, is_copy in items:
         if is_copy and drawn:
             copy_strings += 1
+            if has_register and not requested(text, asked or []):
+                findings.append((number, 'unasked-for', text[:80]))
         findings.extend(check_text(number, text, is_copy and drawn))
         if document:
             findings.extend(document_findings(number, text, masked, rows, terms))
@@ -741,6 +775,8 @@ def scan_project(root, floor=1, tracked_only=True):
         return {'root': str(root), 'state': 'project-unreached', 'code': 'project-unreached',
                 'files': 0, 'prose_files': 0, 'prose_strings': 0,
                 'copy_strings': 0, 'findings': 0, 'sample': []}
+    asked, register_path = request_register(root)
+    has_register = register_path is not None
     files = 0
     prose_files = 0
     copy_strings = 0
@@ -762,7 +798,7 @@ def scan_project(root, floor=1, tracked_only=True):
         files += 1
         if prose_surface(path):
             prose_files += 1
-        found, counted, read = scan_file(path)
+        found, counted, read = scan_file(path, asked, has_register)
         copy_strings += counted
         prose_strings += read
         total += len(found)
@@ -861,7 +897,13 @@ def scan(paths):
     """The devkit seam: hits shaped as rule and text, plus the strings read."""
     hits, seen = [], 0
     for path in paths:
-        found, _, read = scan_file(pathlib.Path(path))
+        target = pathlib.Path(path)
+        asked, register_path = ([], None)
+        for parent in target.parents:
+            asked, register_path = request_register(parent)
+            if register_path is not None:
+                break
+        found, _, read = scan_file(target, asked, register_path is not None)
         seen += read
         for number, code, detail in found:
             hits.append({'file': str(path), 'line': number, 'rule': code, 'text': detail})
@@ -947,6 +989,16 @@ def selftest():
         register_block('This line carries a semicolon; and it says the plugin is seamless.',
                        'blake3:' + '0' * 64), encoding='utf-8')
     (base / 'docs' / 'query.py').write_text(SELFTEST_CODE + chr(10), encoding='utf-8')
+    unasked_root = base / 'unasked'
+    unasked_root.mkdir()
+    (unasked_root / 'prose-requests.json').write_text(
+        json.dumps({'requests': [{'string': 'Asked label'}]}), encoding='utf-8')
+    (unasked_root / 'page.html').write_text('<p>Pick a pair</p>' + chr(10), encoding='utf-8')
+    asked_root = base / 'asked'
+    asked_root.mkdir()
+    (asked_root / 'prose-requests.json').write_text(
+        json.dumps({'requests': [{'string': 'Pick a pair'}]}), encoding='utf-8')
+    (asked_root / 'page.html').write_text('<p>Pick a pair</p>' + chr(10), encoding='utf-8')
     observed = {}
     for name, (_, expected) in cases.items():
         found, _, _ = scan_file(base / name)
@@ -960,6 +1012,14 @@ def selftest():
     bad_rules = sorted({code for _, code, _ in bad_hits})
     observed['bad/AGENTS.md'] = {'expected': ['register-digest-mismatch'], 'rules': bad_rules,
                                  'held': any(rule == 'register-digest-mismatch' for rule in bad_rules)}
+    unasked_page = scan_project(unasked_root, 1, tracked_only=False)
+    unasked_rules = sorted({row['code'] for row in unasked_page.get('sample', [])})
+    observed['unasked-for'] = {'expected': ['unasked-for'], 'rules': unasked_rules,
+                               'held': unasked_page.get('state') == 'refused' and 'unasked-for' in unasked_rules}
+    asked_page = scan_project(asked_root, 1, tracked_only=False)
+    asked_rules = sorted({row['code'] for row in asked_page.get('sample', [])})
+    observed['requested-copy'] = {'expected': [], 'rules': asked_rules,
+                                  'held': asked_page.get('state') == 'pass' and asked_page.get('findings') == 0}
     sql_hits, _, _ = scan_file(base / 'docs' / 'query.py')
     page = scan_project(base, 1, tracked_only=False)
     rewritten = rewrite('One clause here' + chr(8212) + 'another; third')
