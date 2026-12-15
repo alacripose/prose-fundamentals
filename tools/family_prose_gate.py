@@ -32,6 +32,7 @@ Refusals, each named:
     gate-blinded               the extractor read fewer strings than the floor
     project-unreached          the project root is not on this machine
     no-prose-surface           the project carries no document, page or copy dir
+    copy-register-absent       no prose-requests.json names what the project was asked to carry
     fixture-digest-mismatch    the fixture's Header digest does not reproduce
     audit-digest-mismatch      the audit block's Block digest is absent or malformed
     register-digest-mismatch   the whole register's Register digest is absent or stale
@@ -543,6 +544,51 @@ def check_text(number, raw_text, is_copy):
 COPY_DIRS = {'ui', 'cmd', 'templates', 'copy', 'strings', 'web',
              'locales', 'locale', 'i18n', 'lang', 'messages'}
 COPY_PREFIXES = ('ui_', 'copy_', 'strings_', 'labels')
+REQUEST_FILES = ('prose-requests.json', '.agents/prose-requests.json')
+
+
+def request_register(root):
+    """The strings this project was asked to carry, from its own register.
+
+    A request names one string exactly, after whitespace and case normalisation.
+    A whole-surface request is explicit: a row with whole_surface true. A lone
+    star is not a wildcard and does not pass a label.
+    """
+    root = pathlib.Path(root)
+    for name in REQUEST_FILES:
+        path = root / name
+        if not path.is_file():
+            continue
+        try:
+            data = json.loads(path.read_text(encoding='utf-8', errors='replace'))
+        except (OSError, ValueError):
+            return [], path
+        rows = data.get('requests') if isinstance(data, dict) else data
+        asked = []
+        for row in rows if isinstance(rows, list) else []:
+            if isinstance(row, dict) and row.get('whole_surface') is True:
+                asked.append('*')
+                continue
+            value = row.get('string') if isinstance(row, dict) else row
+            if isinstance(value, str) and value.strip():
+                normalised = ' '.join(value.split()).lower()
+                if normalised != '*':
+                    asked.append(normalised)
+        return asked, path
+    return [], None
+
+
+def requested(text, asked):
+    """A string is requested when the register names it exactly, or asks for the whole surface explicitly."""
+    if not asked:
+        return False
+    if '*' in asked:
+        return True
+    body = ' '.join(text.split()).lower()
+    return body in asked
+
+
+_REQUESTS_CONTEXT = None
 
 
 def drawn_surface(path):
@@ -663,13 +709,15 @@ def document_findings(number, text, lines, rows, terms):
     return findings
 
 
-def scan_file(path):
+def scan_file(path, asked=None, has_register=None):
     """Return the findings, the drawn copy strings, and the prose strings read.
 
     The floor is applied to prose strings, not to drawn copy.  A project whose
     prose is documents has no labels at all, and calling that a blinded extractor
     was the gate's own error, not the project's.
     """
+    if asked is None and has_register is None:
+        asked, has_register = _REQUESTS_CONTEXT if _REQUESTS_CONTEXT is not None else ([], False)
     if not prose_surface(path):
         return [], 0, 0
     items = extract(path)
@@ -696,6 +744,9 @@ def scan_file(path):
     for number, text, is_copy in items:
         if is_copy and drawn:
             copy_strings += 1
+            if not requested(text, asked or []):
+                detail = ('copy-register-absent: ' if not has_register else '') + text[:80]
+                findings.append((number, 'unasked-for', detail))
         findings.extend(check_text(number, text, is_copy and drawn))
         if document:
             findings.extend(document_findings(number, text, masked, rows, terms))
@@ -759,6 +810,10 @@ def scan_project(root, floor=1, tracked_only=True):
         return {'root': str(root), 'state': 'project-unreached', 'code': 'project-unreached',
                 'files': 0, 'prose_files': 0, 'prose_strings': 0, 'evidence_files': 0,
                 'copy_strings': 0, 'findings': 0, 'sample': []}
+    asked, register_path = request_register(root)
+    has_register = register_path is not None
+    global _REQUESTS_CONTEXT
+    _REQUESTS_CONTEXT = (asked, has_register)
     files = 0
     prose_files = 0
     evidence_files = 0
@@ -799,6 +854,13 @@ def scan_project(root, floor=1, tracked_only=True):
                 'findings': 0, 'sample': [], 'capped': capped,
                 'skipped_large': skipped_large}
     partial = capped or skipped_large > 0
+    if not has_register:
+        return {'root': str(root), 'state': 'refused', 'code': 'copy-register-absent',
+                'prose_files': prose_files, 'prose_strings': prose_strings, 'evidence_files': evidence_files,
+                'partial': partial,
+                'files': files, 'copy_strings': copy_strings, 'floor': floor,
+                'findings': total, 'sample': sample, 'capped': capped,
+                'skipped_large': skipped_large}
     if prose_strings < floor:
         return {'root': str(root), 'state': 'refused', 'code': 'gate-blinded',
                 'prose_files': prose_files, 'prose_strings': prose_strings, 'evidence_files': evidence_files,
@@ -882,7 +944,13 @@ def scan(paths):
     """The devkit seam: hits shaped as rule and text, plus the strings read."""
     hits, seen = [], 0
     for path in paths:
-        found, _, read = scan_file(pathlib.Path(path))
+        target = pathlib.Path(path)
+        asked, register_path = ([], None)
+        for parent in target.parents:
+            asked, register_path = request_register(parent)
+            if register_path is not None:
+                break
+        found, _, read = scan_file(target, asked, register_path is not None)
         seen += read
         for number, code, detail in found:
             hits.append({'file': str(path), 'line': number, 'rule': code, 'text': detail})
@@ -990,9 +1058,37 @@ def selftest():
         register_block('This line carries a semicolon; and it says the plugin is seamless.',
                        'blake3:' + '0' * 64), encoding='utf-8')
     (base / 'docs' / 'query.py').write_text(SELFTEST_CODE + chr(10), encoding='utf-8')
+    unasked_root = base / 'unasked'
+    unasked_root.mkdir()
+    (unasked_root / 'prose-requests.json').write_text(
+        json.dumps({'requests': [{'string': 'Asked label'}]}), encoding='utf-8')
+    (unasked_root / 'page.html').write_text('<p>Pick a pair</p>' + chr(10), encoding='utf-8')
+    asked_root = base / 'asked'
+    asked_root.mkdir()
+    (asked_root / 'prose-requests.json').write_text(
+        json.dumps({'requests': [{'string': 'Pick a pair'}]}), encoding='utf-8')
+    (asked_root / 'page.html').write_text('<p>Pick a pair</p>' + chr(10), encoding='utf-8')
+    substring_root = base / 'substring'
+    substring_root.mkdir()
+    (substring_root / 'prose-requests.json').write_text(
+        json.dumps({'requests': [{'string': 'Pick'}]}), encoding='utf-8')
+    (substring_root / 'page.html').write_text('<p>Pick a pair</p>' + chr(10), encoding='utf-8')
+    lone_star_root = base / 'lone-star'
+    lone_star_root.mkdir()
+    (lone_star_root / 'prose-requests.json').write_text(
+        json.dumps({'requests': [{'string': '*'}]}), encoding='utf-8')
+    (lone_star_root / 'page.html').write_text('<p>Nobody asked</p>' + chr(10), encoding='utf-8')
+    whole_root = base / 'whole-surface'
+    whole_root.mkdir()
+    (whole_root / 'prose-requests.json').write_text(
+        json.dumps({'requests': [{'whole_surface': True, 'where': 'the whole page'}]}), encoding='utf-8')
+    (whole_root / 'page.html').write_text('<p>Pick a pair</p>' + chr(10), encoding='utf-8')
+    no_register_root = base / 'no-register'
+    no_register_root.mkdir()
+    (no_register_root / 'page.html').write_text('<p>Nobody asked</p>' + chr(10), encoding='utf-8')
     observed = {}
     for name, (_, expected) in cases.items():
-        found, _, _ = scan_file(base / name)
+        found, _, _ = scan_file(base / name, ['*'], True)
         rules = sorted({code for _, code, _ in found})
         wanted = expected if isinstance(expected, tuple) else (expected,)
         observed[name] = {'expected': list(wanted), 'rules': rules,
@@ -1003,6 +1099,34 @@ def selftest():
     bad_rules = sorted({code for _, code, _ in bad_hits})
     observed['bad/AGENTS.md'] = {'expected': ['register-digest-mismatch'], 'rules': bad_rules,
                                  'held': any(rule == 'register-digest-mismatch' for rule in bad_rules)}
+    unasked_page = scan_project(unasked_root, 1, tracked_only=False)
+    unasked_rules = sorted({row['code'] for row in unasked_page.get('sample', [])})
+    observed['unasked-for'] = {'expected': ['unasked-for'], 'rules': unasked_rules,
+                               'held': unasked_page.get('state') == 'refused' and 'unasked-for' in unasked_rules}
+    asked_page = scan_project(asked_root, 1, tracked_only=False)
+    asked_rules = sorted({row['code'] for row in asked_page.get('sample', [])})
+    observed['requested-copy'] = {'expected': [], 'rules': asked_rules,
+                                  'held': asked_page.get('state') == 'pass' and asked_page.get('findings') == 0}
+    substring_page = scan_project(substring_root, 1, tracked_only=False)
+    substring_rules = sorted({row['code'] for row in substring_page.get('sample', [])})
+    observed['substring-unasked'] = {'expected': ['unasked-for'], 'rules': substring_rules,
+                                      'held': substring_page.get('state') == 'refused' and 'unasked-for' in substring_rules}
+    star_page = scan_project(lone_star_root, 1, tracked_only=False)
+    star_rules = sorted({row['code'] for row in star_page.get('sample', [])})
+    observed['lone-star'] = {'expected': ['unasked-for'], 'rules': star_rules,
+                             'held': star_page.get('state') == 'refused' and 'unasked-for' in star_rules}
+    whole_page = scan_project(whole_root, 1, tracked_only=False)
+    whole_rules = sorted({row['code'] for row in whole_page.get('sample', [])})
+    observed['whole-surface'] = {'expected': [], 'rules': whole_rules,
+                                 'held': whole_page.get('state') == 'pass' and whole_page.get('findings') == 0}
+    observed['exact-match'] = {'expected': [], 'rules': [],
+                              'held': requested('  PICK   a pair ', ['pick a pair']) and
+                                      not requested('Pick a pair', ['pick'])}
+    absent_page = scan_project(no_register_root, 1, tracked_only=False)
+    absent_rules = sorted({row['code'] for row in absent_page.get('sample', [])})
+    observed['copy-register-absent'] = {'expected': ['copy-register-absent', 'unasked-for'],
+                                         'rules': sorted(set(absent_rules) | {absent_page.get('code', '')}),
+                                         'held': absent_page.get('state') == 'refused' and absent_page.get('code') == 'copy-register-absent' and 'unasked-for' in absent_rules and absent_page.get('findings', 0) >= 1}
     sql_hits, _, _ = scan_file(base / 'docs' / 'query.py')
     page = scan_project(base, 1, tracked_only=False)
     transcript_hits, _, _ = scan_file(base / 'docs' / 'session.out.txt')
