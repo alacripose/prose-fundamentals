@@ -32,6 +32,7 @@ Refusals, each named:
     gate-blinded               the extractor read fewer strings than the floor
     project-unreached          the project root is not on this machine
     no-prose-surface           the project carries no document, page or copy dir
+    copy-register-absent       no prose-requests.json names what the project was asked to carry
     fixture-digest-mismatch    the fixture's Header digest does not reproduce
     audit-digest-mismatch      the audit block's Block digest is absent or malformed
     register-digest-mismatch   the whole register's Register digest is absent or stale
@@ -547,7 +548,12 @@ REQUEST_FILES = ('prose-requests.json', '.agents/prose-requests.json')
 
 
 def request_register(root):
-    """The strings this project was asked to carry, from its own register."""
+    """The strings this project was asked to carry, from its own register.
+
+    A request names one string exactly, after whitespace and case normalisation.
+    A whole-surface request is explicit: a row with whole_surface true. A lone
+    star is not a wildcard and does not pass a label.
+    """
     root = pathlib.Path(root)
     for name in REQUEST_FILES:
         path = root / name
@@ -560,21 +566,26 @@ def request_register(root):
         rows = data.get('requests') if isinstance(data, dict) else data
         asked = []
         for row in rows if isinstance(rows, list) else []:
+            if isinstance(row, dict) and row.get('whole_surface') is True:
+                asked.append('*')
+                continue
             value = row.get('string') if isinstance(row, dict) else row
             if isinstance(value, str) and value.strip():
-                asked.append(' '.join(value.split()).lower())
+                normalised = ' '.join(value.split()).lower()
+                if normalised != '*':
+                    asked.append(normalised)
         return asked, path
     return [], None
 
 
 def requested(text, asked):
-    """A string is requested when the register names it, or asks for the whole surface."""
+    """A string is requested when the register names it exactly, or asks for the whole surface explicitly."""
     if not asked:
         return False
-    body = text.lower()
     if '*' in asked:
         return True
-    return any(entry.strip('%') in body for entry in asked)
+    body = ' '.join(text.split()).lower()
+    return body in asked
 
 
 def drawn_surface(path):
@@ -584,6 +595,22 @@ def drawn_surface(path):
     return bool({part.lower() for part in path.parts} & COPY_DIRS)
 
 
+EVIDENCE_MARKS = ('line', 'out', 'ocr', 'session')
+EVIDENCE_TEXT = ('txt',)
+EVIDENCE_NAME = r'[.-](?:%s)\.(?:%s)$' % ('|'.join(EVIDENCE_MARKS), '|'.join(EVIDENCE_TEXT))
+
+
+def evidence_surface(path):
+    """A machine transcript is evidence, and a gate never reads it as prose.
+
+    A file that records what a machine printed, or another person's words,
+    byte for byte, is kept as it stands. A reader reads it as a record, and
+    rewriting it would falsify it. It is counted in its own number, never as
+    prose and never as a page.
+    """
+    return bool(re.search(EVIDENCE_NAME, path.name.lower()))
+
+
 def prose_surface(path):
     """Where prose lives: documents, drawn pages, and declared copy files.
 
@@ -591,6 +618,8 @@ def prose_surface(path):
     gate never reads it.  Reading every literal is what turned a rule set into a
     noise machine, and it also made a pass over 55 projects take minutes.
     """
+    if evidence_surface(path):
+        return False
     suffix = path.suffix.lower()
     if suffix in ('.md', '.txt') or suffix in ('.html', '.htm'):
         return True
@@ -710,8 +739,9 @@ def scan_file(path, asked=None, has_register=False):
     for number, text, is_copy in items:
         if is_copy and drawn:
             copy_strings += 1
-            if has_register and not requested(text, asked or []):
-                findings.append((number, 'unasked-for', text[:80]))
+            if not requested(text, asked or []):
+                detail = ('copy-register-absent: ' if not has_register else '') + text[:80]
+                findings.append((number, 'unasked-for', detail))
         findings.extend(check_text(number, text, is_copy and drawn))
         if document:
             findings.extend(document_findings(number, text, masked, rows, terms))
@@ -773,12 +803,13 @@ def scan_project(root, floor=1, tracked_only=True):
     root = pathlib.Path(root)
     if not root.is_dir():
         return {'root': str(root), 'state': 'project-unreached', 'code': 'project-unreached',
-                'files': 0, 'prose_files': 0, 'prose_strings': 0,
+                'files': 0, 'prose_files': 0, 'prose_strings': 0, 'evidence_files': 0,
                 'copy_strings': 0, 'findings': 0, 'sample': []}
     asked, register_path = request_register(root)
     has_register = register_path is not None
     files = 0
     prose_files = 0
+    evidence_files = 0
     copy_strings = 0
     prose_strings = 0
     total = 0
@@ -798,6 +829,8 @@ def scan_project(root, floor=1, tracked_only=True):
         files += 1
         if prose_surface(path):
             prose_files += 1
+        if evidence_surface(path):
+            evidence_files += 1
         found, counted, read = scan_file(path, asked, has_register)
         copy_strings += counted
         prose_strings += read
@@ -809,25 +842,32 @@ def scan_project(root, floor=1, tracked_only=True):
     if prose_files == 0:
         return {'root': str(root), 'state': 'no-prose', 'code': 'no-prose-surface',
                 'partial': capped or skipped_large > 0,
-                'files': files, 'prose_files': 0, 'prose_strings': 0,
+                'files': files, 'prose_files': 0, 'prose_strings': 0, 'evidence_files': evidence_files,
                 'copy_strings': 0, 'floor': floor,
                 'findings': 0, 'sample': [], 'capped': capped,
                 'skipped_large': skipped_large}
     partial = capped or skipped_large > 0
+    if not has_register:
+        return {'root': str(root), 'state': 'refused', 'code': 'copy-register-absent',
+                'prose_files': prose_files, 'prose_strings': prose_strings, 'evidence_files': evidence_files,
+                'partial': partial,
+                'files': files, 'copy_strings': copy_strings, 'floor': floor,
+                'findings': total, 'sample': sample, 'capped': capped,
+                'skipped_large': skipped_large}
     if prose_strings < floor:
         return {'root': str(root), 'state': 'refused', 'code': 'gate-blinded',
-                'prose_files': prose_files, 'prose_strings': prose_strings,
+                'prose_files': prose_files, 'prose_strings': prose_strings, 'evidence_files': evidence_files,
                 'partial': partial,
                 'files': files, 'copy_strings': copy_strings, 'floor': floor,
                 'findings': total, 'sample': sample, 'capped': capped,
                 'skipped_large': skipped_large}
     return {'root': str(root), 'state': 'pass' if total == 0 else 'refused',
             'code': '' if total == 0 else 'prose-refused', 'prose_files': prose_files,
+            'evidence_files': evidence_files,
             'prose_strings': prose_strings, 'partial': partial,
             'files': files, 'copy_strings': copy_strings, 'floor': floor,
             'findings': total, 'sample': sample, 'capped': capped,
             'skipped_large': skipped_large}
-
 
 EXPAND = {'<drive-F>': 'F:', '<home>': 'C:/Users/ala', '<legacy-home>': 'D:/Users/alacrity'}
 
@@ -929,6 +969,28 @@ def selftest():
     if base.exists():
         shutil.rmtree(base)
     (base / 'docs').mkdir(parents=True)
+    (base / 'docs' / 'owner.line.txt').write_text(
+        '  1 | the owner said this sentence is long and it carries a semicolon; and a dash ' + chr(8212) + ' here' + chr(10),
+        encoding='utf-8')
+    # One file for each shape the rule covers: a dot join and a dash join.
+    for shape in ('x.out.txt', 'x.ocr.txt', 'x.session.txt', 'x.line.txt', 'lattice-line.txt'):
+        (base / 'docs' / shape).write_text(
+            'Owner: this record sentence is long and it carries a semicolon; and a dash ' + chr(8212) + ' here' + chr(10),
+            encoding='utf-8')
+    # A file that only carries the word in its name holds our prose, so it refuses.
+    (base / 'docs' / 'carries-the-word.md').write_text(
+        'The gate reads this paragraph as prose because the word line sits here; and it must refuse.' + chr(10),
+        encoding='utf-8')
+    # A page is never a record, whatever its name says.
+    (base / 'docs' / 'release-out.md').write_text(
+        'This page carries our prose and its name says out; it must refuse.' + chr(10),
+        encoding='utf-8')
+    (base / 'docs' / 'read-line.md').write_text(
+        'This second page carries our prose and its name says line; it must refuse.' + chr(10),
+        encoding='utf-8')
+    (base / 'docs' / 'session.out.txt').write_text(
+        '  1 | IWALID_REQUEST; unknown block' + chr(10) + '  2 | a dash ' + chr(8212) + ' and a semicolon; here' + chr(10),
+        encoding='utf-8')
     def fixture_block(body, digest=None):
         block = (FIXTURE_BEGIN + chr(10) + chr(10) + body + chr(10) + chr(10) +
                  '**Header digest:** `blake3:' + '0' * 64 + '`' + chr(10) + FIXTURE_END)
@@ -999,9 +1061,27 @@ def selftest():
     (asked_root / 'prose-requests.json').write_text(
         json.dumps({'requests': [{'string': 'Pick a pair'}]}), encoding='utf-8')
     (asked_root / 'page.html').write_text('<p>Pick a pair</p>' + chr(10), encoding='utf-8')
+    substring_root = base / 'substring'
+    substring_root.mkdir()
+    (substring_root / 'prose-requests.json').write_text(
+        json.dumps({'requests': [{'string': 'Pick'}]}), encoding='utf-8')
+    (substring_root / 'page.html').write_text('<p>Pick a pair</p>' + chr(10), encoding='utf-8')
+    lone_star_root = base / 'lone-star'
+    lone_star_root.mkdir()
+    (lone_star_root / 'prose-requests.json').write_text(
+        json.dumps({'requests': [{'string': '*'}]}), encoding='utf-8')
+    (lone_star_root / 'page.html').write_text('<p>Nobody asked</p>' + chr(10), encoding='utf-8')
+    whole_root = base / 'whole-surface'
+    whole_root.mkdir()
+    (whole_root / 'prose-requests.json').write_text(
+        json.dumps({'requests': [{'whole_surface': True, 'where': 'the whole page'}]}), encoding='utf-8')
+    (whole_root / 'page.html').write_text('<p>Pick a pair</p>' + chr(10), encoding='utf-8')
+    no_register_root = base / 'no-register'
+    no_register_root.mkdir()
+    (no_register_root / 'page.html').write_text('<p>Nobody asked</p>' + chr(10), encoding='utf-8')
     observed = {}
     for name, (_, expected) in cases.items():
-        found, _, _ = scan_file(base / name)
+        found, _, _ = scan_file(base / name, ['*'], True)
         rules = sorted({code for _, code, _ in found})
         wanted = expected if isinstance(expected, tuple) else (expected,)
         observed[name] = {'expected': list(wanted), 'rules': rules,
@@ -1020,21 +1100,50 @@ def selftest():
     asked_rules = sorted({row['code'] for row in asked_page.get('sample', [])})
     observed['requested-copy'] = {'expected': [], 'rules': asked_rules,
                                   'held': asked_page.get('state') == 'pass' and asked_page.get('findings') == 0}
+    substring_page = scan_project(substring_root, 1, tracked_only=False)
+    substring_rules = sorted({row['code'] for row in substring_page.get('sample', [])})
+    observed['substring-unasked'] = {'expected': ['unasked-for'], 'rules': substring_rules,
+                                      'held': substring_page.get('state') == 'refused' and 'unasked-for' in substring_rules}
+    star_page = scan_project(lone_star_root, 1, tracked_only=False)
+    star_rules = sorted({row['code'] for row in star_page.get('sample', [])})
+    observed['lone-star'] = {'expected': ['unasked-for'], 'rules': star_rules,
+                             'held': star_page.get('state') == 'refused' and 'unasked-for' in star_rules}
+    whole_page = scan_project(whole_root, 1, tracked_only=False)
+    whole_rules = sorted({row['code'] for row in whole_page.get('sample', [])})
+    observed['whole-surface'] = {'expected': [], 'rules': whole_rules,
+                                 'held': whole_page.get('state') == 'pass' and whole_page.get('findings') == 0}
+    absent_page = scan_project(no_register_root, 1, tracked_only=False)
+    absent_rules = sorted({row['code'] for row in absent_page.get('sample', [])})
+    observed['copy-register-absent'] = {'expected': ['copy-register-absent', 'unasked-for'],
+                                         'rules': sorted(set(absent_rules) | {absent_page.get('code', '')}),
+                                         'held': absent_page.get('state') == 'refused' and absent_page.get('code') == 'copy-register-absent' and 'unasked-for' in absent_rules and absent_page.get('findings', 0) >= 1}
     sql_hits, _, _ = scan_file(base / 'docs' / 'query.py')
     page = scan_project(base, 1, tracked_only=False)
+    transcript_hits, _, _ = scan_file(base / 'docs' / 'session.out.txt')
+    line_hits, _, _ = scan_file(base / 'docs' / 'owner.line.txt')
+    shaped_hits = sum(len(scan_file(base / 'docs' / shape)[0])
+                      for shape in ('x.out.txt', 'x.ocr.txt', 'x.session.txt', 'x.line.txt', 'lattice-line.txt'))
+    carries_hits, _, _ = scan_file(base / 'docs' / 'carries-the-word.md')
+    page_named_hits = (len(scan_file(base / 'docs' / 'release-out.md')[0]) +
+                       len(scan_file(base / 'docs' / 'read-line.md')[0]))
+    exact_match = (requested('  PICK   a pair ', ['pick a pair']) and
+                   not requested('Pick a pair', ['pick']))
     rewritten = rewrite('One clause here' + chr(8212) + 'another; third')
     banned = check_text(1, 'This is really very robust and seamless and powerful.', False)
     label = [code for _, code, _ in check_text(1, 'CSDK13', True)]
     banned_codes = [code for _, code, _ in banned]
     leftover = control_bytes()
     every_rule_held = all(row['held'] for row in observed.values())
-    state = 'pass' if (every_rule_held and not sql_hits and page['state'] == 'refused'
+    state = 'pass' if (every_rule_held and not sql_hits and not transcript_hits and not line_hits
+                       and shaped_hits == 0 and carries_hits and page_named_hits
+                       and len(carries_hits) >= 1 and exact_match
+                       and page.get('evidence_files') == 7 and page['state'] == 'refused'
                        and rewritten['changed'] and chr(8212) not in rewritten['after']
                        and any(code.startswith('word: robust') for code in banned_codes)
                        and any(code == 'read-aloud: token' for code in label)
                        and not leftover) else 'refused'
     shutil.rmtree(base)
-    return {'cases': observed, 'sql_findings': len(sql_hits),
+    return {'cases': observed, 'sql_findings': len(sql_hits), 'evidence_files': page.get('evidence_files'),
             'banned': banned_codes, 'label': label, 'control_bytes': leftover,
             'page': page['state'], 'rewrite': rewritten['after'], 'state': state}
 
