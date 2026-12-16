@@ -61,4 +61,11 @@ The branch starts from the CI pin. Push the branch through the door. Prove a cle
 
 ## Seven: result
 
-This ticket records the checkout alignment. GitHub issue 8 records the request. Proof details go here after the work.
+This ticket records the checkout alignment. GitHub issue 8 records the request.
+
+```
+Main checkout: detached at 3de8be73c521526792cc28bd4ebb726b8dbbe13e.
+Gate sha256 before: a65a39434d3f9d7b99e01d42c3e36333817ce898fec1bd91a2592f8226ed4d58.
+Gate sha256 after: 9305cb71e64f326e9f2408c72051add028a699e8376060bdd98759ce85101921.
+Pinned checker report: pin 3de8be73c521526792cc28bd4ebb726b8dbbe13e, sha256 9305cb71e64f326e9f2408c72051add028a699e8376060bdd98759ce85101921, findings 0, state pass.
+```
