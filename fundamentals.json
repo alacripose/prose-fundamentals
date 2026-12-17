@@ -84,6 +84,11 @@
       "id": "claim-kind",
       "statement": "Every evidence row carries one of the six clause 46 kinds.",
       "loud_refusal": "prose-refused"
+    },
+    {
+      "id": "captured-exclusion",
+      "statement": "A declared captured artifact is excluded from prose scanning only by exact path and BLAKE3 digest in prose-captured.json.",
+      "loud_refusal": "prose-refused"
     }
   ],
   "planted": {

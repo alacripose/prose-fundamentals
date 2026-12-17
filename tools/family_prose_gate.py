@@ -35,6 +35,13 @@ Refusals, each named:
     fixture-digest-mismatch    the fixture's Header digest does not reproduce
     audit-digest-mismatch      the audit block's Block digest is absent or malformed
     register-digest-mismatch   the whole register's Register digest is absent or stale
+    captured-declaration-invalid  prose-captured.json is malformed or names an unsafe path
+    captured-artifact-missing  a declared captured artifact is not a file under the root
+    captured-digest-mismatch   a declared captured artifact does not match its BLAKE3 digest
+
+A project may declare captured artifacts in prose-captured.json at its root.
+Each entry names one exact relative path and its BLAKE3 digest.  A matching
+artifact leaves the prose surface and is reported.  Undeclared files stay on it.
 
 A project is read up to MAX_FILES_PER_PROJECT files of at most MAX_FILE_BYTES
 each.  Reaching the cap is recorded as capped, never hidden, so a large tree
@@ -79,6 +86,9 @@ DECIDED = {'decided': '2026-12-01', 'by': 'owner', 'conflicts': 6,
 TEXT_SUFFIXES = {'.py', '.mjs', '.js', '.ts', '.go', '.html', '.htm', '.json', '.md', '.txt'}
 MAX_FILES_PER_PROJECT = 400
 MAX_FILE_BYTES = 200000
+CAPTURED_FILE = 'prose-captured.json'
+CAPTURED_SCHEMA = 'prose-fundamentals.captured/1'
+CAPTURED_DIGEST = re.compile(r'^blake3:[0-9a-f]{64}$')
 BANNED_WORDS = (
     'actually basically bespoke carefully comprehensive crucial curated delve easily '
     'effortless elevate embark empower extremely foster harness highly holistic innovative '
@@ -713,6 +723,64 @@ def tracked_paths(base):
         return None
 
 
+def _safe_relative(rel):
+    if not isinstance(rel, str) or not rel or len(rel) > 512:
+        return False
+    if chr(92) in rel or ':' in rel or rel.startswith('/') or rel != rel.strip():
+        return False
+    parts = rel.split('/')
+    if any(part in ('', '.', '..') for part in parts):
+        return False
+    return pathlib.PurePosixPath(rel).as_posix() == rel
+
+
+def captured_declaration(root):
+    """Read prose-captured.json. A declared artifact needs exact path and digest."""
+    base = pathlib.Path(root)
+    manifest = base / CAPTURED_FILE
+    if not manifest.exists():
+        return {}, None
+    def invalid(detail):
+        return {}, {'code': 'captured-declaration-invalid', 'detail': detail}
+    try:
+        if manifest.stat().st_size > MAX_FILE_BYTES:
+            return invalid(CAPTURED_FILE + ' exceeds MAX_FILE_BYTES')
+        data = json.loads(manifest.read_text(encoding='utf-8'))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        return invalid(str(error))
+    if not isinstance(data, dict) or data.get('schema') != CAPTURED_SCHEMA:
+        return invalid(CAPTURED_FILE + ' needs schema ' + CAPTURED_SCHEMA)
+    items = data.get('captured')
+    if not isinstance(items, list):
+        return invalid(CAPTURED_FILE + ' needs a captured list')
+    declared = {}
+    resolved_base = base.resolve()
+    for item in items:
+        if not isinstance(item, dict):
+            return invalid('each captured entry is an object with path and digest')
+        rel = item.get('path')
+        digest = item.get('digest')
+        if not _safe_relative(rel):
+            return invalid('unsafe captured path: ' + repr(rel))
+        if not isinstance(digest, str) or not CAPTURED_DIGEST.match(digest):
+            return invalid('bad captured digest for ' + rel)
+        if rel in declared:
+            return invalid('duplicate captured path: ' + rel)
+        target = base.joinpath(*rel.split('/'))
+        try:
+            target.resolve().relative_to(resolved_base)
+        except ValueError:
+            return invalid('captured path leaves the root: ' + rel)
+        if not target.is_file():
+            return {}, {'code': 'captured-artifact-missing', 'detail': rel}
+        actual = 'blake3:' + blake3(target.read_bytes()).hexdigest()
+        if actual != digest:
+            return {}, {'code': 'captured-digest-mismatch',
+                        'detail': rel + ' expected ' + digest + ' got ' + actual}
+        declared[rel] = digest
+    return declared, None
+
+
 def project_files(root, tracked_only=True):
     """Prose surfaces, not build output, dependency trees or run logs.
 
@@ -741,6 +809,13 @@ def scan_project(root, floor=1, tracked_only=True):
         return {'root': str(root), 'state': 'project-unreached', 'code': 'project-unreached',
                 'files': 0, 'prose_files': 0, 'prose_strings': 0,
                 'copy_strings': 0, 'findings': 0, 'sample': []}
+    captured, capture_error = captured_declaration(root)
+    if capture_error:
+        return {'root': str(root), 'state': 'refused', 'code': capture_error['code'],
+                'detail': capture_error['detail'], 'files': 0, 'prose_files': 0,
+                'prose_strings': 0, 'copy_strings': 0, 'floor': floor,
+                'findings': 0, 'sample': [], 'capped': False, 'skipped_large': 0,
+                'captured_files': 0, 'captured': []}
     files = 0
     prose_files = 0
     copy_strings = 0
@@ -749,6 +824,7 @@ def scan_project(root, floor=1, tracked_only=True):
     capped = False
     skipped_large = 0
     sample = []
+    captured_out = []
     for path in project_files(root, tracked_only):
         if files >= MAX_FILES_PER_PROJECT:
             capped = True
@@ -760,6 +836,10 @@ def scan_project(root, floor=1, tracked_only=True):
         except OSError:
             continue
         files += 1
+        relative = str(path.relative_to(root)).replace(chr(92), '/')
+        if relative in captured:
+            captured_out.append(relative)
+            continue
         if prose_surface(path):
             prose_files += 1
         found, counted, read = scan_file(path)
@@ -776,7 +856,8 @@ def scan_project(root, floor=1, tracked_only=True):
                 'files': files, 'prose_files': 0, 'prose_strings': 0,
                 'copy_strings': 0, 'floor': floor,
                 'findings': 0, 'sample': [], 'capped': capped,
-                'skipped_large': skipped_large}
+                'skipped_large': skipped_large,
+                'captured_files': len(captured_out), 'captured': sorted(captured_out)}
     partial = capped or skipped_large > 0
     if prose_strings < floor:
         return {'root': str(root), 'state': 'refused', 'code': 'gate-blinded',
@@ -784,13 +865,15 @@ def scan_project(root, floor=1, tracked_only=True):
                 'partial': partial,
                 'files': files, 'copy_strings': copy_strings, 'floor': floor,
                 'findings': total, 'sample': sample, 'capped': capped,
-                'skipped_large': skipped_large}
+                'skipped_large': skipped_large,
+                'captured_files': len(captured_out), 'captured': sorted(captured_out)}
     return {'root': str(root), 'state': 'pass' if total == 0 else 'refused',
             'code': '' if total == 0 else 'prose-refused', 'prose_files': prose_files,
             'prose_strings': prose_strings, 'partial': partial,
             'files': files, 'copy_strings': copy_strings, 'floor': floor,
             'findings': total, 'sample': sample, 'capped': capped,
-            'skipped_large': skipped_large}
+            'skipped_large': skipped_large,
+            'captured_files': len(captured_out), 'captured': sorted(captured_out)}
 
 
 EXPAND = {'<drive-F>': 'F:', '<home>': 'C:/Users/ala', '<legacy-home>': 'D:/Users/alacrity'}
@@ -947,6 +1030,23 @@ def selftest():
         register_block('This line carries a semicolon; and it says the plugin is seamless.',
                        'blake3:' + '0' * 64), encoding='utf-8')
     (base / 'docs' / 'query.py').write_text(SELFTEST_CODE + chr(10), encoding='utf-8')
+    captured_text = 'This captured line carries a semicolon; and it says the plugin is seamless.' + chr(10)
+    for project, digest in (('captured-project', None), ('tampered-project', 'blake3:' + '0' * 64)):
+        root = base / project
+        (root / 'probes').mkdir(parents=True)
+        (root / 'docs').mkdir(parents=True)
+        (root / 'docs' / 'clean.md').write_text('A clean sentence sits here.' + chr(10), encoding='utf-8')
+        (root / 'probes' / 'capture.txt').write_text(captured_text, encoding='utf-8')
+        actual = digest or ('blake3:' + blake3(captured_text.encode('utf-8')).hexdigest())
+        (root / CAPTURED_FILE).write_text(json.dumps({
+            'schema': CAPTURED_SCHEMA,
+            'captured': [{'path': 'probes/capture.txt', 'digest': actual}],
+        }), encoding='utf-8')
+    failing_root = base / 'undeclared-project'
+    (failing_root / 'probes').mkdir(parents=True)
+    (failing_root / 'docs').mkdir(parents=True)
+    (failing_root / 'docs' / 'clean.md').write_text('A clean sentence sits here.' + chr(10), encoding='utf-8')
+    (failing_root / 'probes' / 'leak.txt').write_text(captured_text, encoding='utf-8')
     observed = {}
     for name, (_, expected) in cases.items():
         found, _, _ = scan_file(base / name)
@@ -962,6 +1062,23 @@ def selftest():
                                  'held': any(rule == 'register-digest-mismatch' for rule in bad_rules)}
     sql_hits, _, _ = scan_file(base / 'docs' / 'query.py')
     page = scan_project(base, 1, tracked_only=False)
+    captured_pass = scan_project(base / 'captured-project', 1, tracked_only=False)
+    captured_fail = scan_project(base / 'undeclared-project', 1, tracked_only=False)
+    captured_bad = scan_project(base / 'tampered-project', 1, tracked_only=False)
+    observed['captured-declared'] = {
+        'expected': ['pass'], 'rules': [captured_pass['state'], captured_pass['code']],
+        'held': (captured_pass['state'] == 'pass' and captured_pass.get('findings') == 0
+                 and captured_pass.get('captured_files') == 1
+                 and captured_pass.get('captured') == ['probes/capture.txt'])}
+    observed['captured-undeclared'] = {
+        'expected': ['prose-refused'], 'rules': [captured_fail['code']],
+        'held': (captured_fail['state'] == 'refused'
+                 and captured_fail.get('code') == 'prose-refused'
+                 and captured_fail.get('findings', 0) > 0)}
+    observed['captured-digest-mismatch'] = {
+        'expected': ['captured-digest-mismatch'], 'rules': [captured_bad['code']],
+        'held': (captured_bad['state'] == 'refused'
+                 and captured_bad.get('code') == 'captured-digest-mismatch')}
     rewritten = rewrite('One clause here' + chr(8212) + 'another; third')
     banned = check_text(1, 'This is really very robust and seamless and powerful.', False)
     label = [code for _, code, _ in check_text(1, 'CSDK13', True)]

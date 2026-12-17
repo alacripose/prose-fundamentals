@@ -25,3 +25,22 @@ way in both places. To change the rule set, change it here, push, and update the
 in the projects that call it.
 
 `fundamentals.json` records the rule set. `tools/account.py` reads a project's prose surface.
+
+## Declared captured artifacts
+
+A project may declare captured artifacts in `prose-captured.json` at its root.
+The schema is `prose-fundamentals.captured/1`.
+Each entry names one exact repository-relative `path` and a `blake3:` digest.
+A matching declared artifact leaves the prose surface.
+The result reports excludes in `captured` and `captured_files`.
+An undeclared file stays on the prose surface.
+A malformed declaration, unsafe path, missing file or digest mismatch refuses by name.
+
+```json
+{
+  "schema": "prose-fundamentals.captured/1",
+  "captured": [
+    {"path": "probes/capture.txt", "digest": "blake3:64-hex"}
+  ]
+}
+```
