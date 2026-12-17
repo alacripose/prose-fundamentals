@@ -86,6 +86,37 @@
       "loud_refusal": "prose-refused"
     },
     {
+      "id": "unasked-for",
+      "statement": "Text nobody asked for is not wanted: a drawn label outside prose-requests.json is refused.",
+      "loud_refusal": "prose-refused",
+      "authority": [
+        {
+          "path": "F:/Documents/popit-shell/logs/authority/2026-11-29-question-round-01.jsonl",
+          "line": 1,
+          "digest": "blake3:c5ad18a8adf411135fb9452ccaa6d33a9b8ea4571689e1795d962bd73ec5a726",
+          "quote": "the family prose gates and you are not allowed to enter non-verbatim lines of text or unasked for, or otherwsiee falsified claims"
+        },
+        {
+          "path": "F:/Documents/portal-shell/tools/ui_prose.py",
+          "line": 31,
+          "digest": "blake3:aa908975940d0cf9b2a9f8acc8677803366fe630e28c2567a7143941c2f72a3a",
+          "quote": "a drawn string the project's `prose-requests.json` does not name is a `copy-unrequested` hit, because a label nobody asked for is removed rather than reworded."
+        },
+        {
+          "path": "F:/Documents/popit-shell/prose-requests.json",
+          "line": 3,
+          "digest": "blake3:8e4bcfc27fa6efc811ba41be811dcfd42694368373cdb5f1c536c98871a2fcf4",
+          "quote": "The words this desk was asked to carry. A drawn label outside this list was written by an editor, not asked for by the owner, and the family checker refuses it by name."
+        },
+        {
+          "path": "F:/Documents/systems_orchestration_manager/.cloud-attachments/f886509f6323952c7801ec65314477d53d5ddc75d3520b2c149ce3d0ac38be72.txt",
+          "line": 42,
+          "digest": "blake3:17a1710295edbdfd139b3edc0db5d603575b0420c36625294853d7463e1bb535",
+          "quote": "The family prose rule remains in force: **if it was not asked for, it is not wanted.** Do not author unsolicited policy, commentary, interpretations, summaries, contracts, permanent fixtures, or project documentation."
+        }
+      ]
+    },
+    {
       "id": "captured-exclusion",
       "statement": "A declared captured artifact is excluded from prose scanning only by exact path and BLAKE3 digest in prose-captured.json.",
       "loud_refusal": "prose-refused"
@@ -97,6 +128,7 @@
     "term-definition": "- ZorbaxLink moves health.",
     "evidence-citation": "The plugin steals 4017 health.",
     "invented-number": "It steals 4017 health.",
-    "claim-kind": "| `E1` | opinion | 40 |"
+    "claim-kind": "| `E1` | opinion | 40 |",
+    "unasked-for": "Pick a pair"
   }
 }
