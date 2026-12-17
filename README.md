@@ -44,3 +44,10 @@ A malformed declaration, unsafe path, missing file or digest mismatch refuses by
   ]
 }
 ```
+
+## Full deterministic scan
+
+The gate walks every candidate file in sorted path order and reads the whole
+declared surface. There is no per-project file count cap and no file size skip.
+The selftest proves that a shuffled directory order yields the same result and
+that a tree beyond 400 files is scanned in full.

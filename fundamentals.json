@@ -120,6 +120,11 @@
       "id": "captured-exclusion",
       "statement": "A declared captured artifact is excluded from prose scanning only by exact path and BLAKE3 digest in prose-captured.json.",
       "loud_refusal": "prose-refused"
+    },
+    {
+      "id": "complete-scan",
+      "statement": "A scan walks the whole declared surface in deterministic sorted path order with no per-project file count cap and no file size skip.",
+      "loud_refusal": "prose-refused"
     }
   ],
   "planted": {
