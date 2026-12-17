@@ -115,6 +115,11 @@
           "quote": "The family prose rule remains in force: **if it was not asked for, it is not wanted.** Do not author unsolicited policy, commentary, interpretations, summaries, contracts, permanent fixtures, or project documentation."
         }
       ]
+    },
+    {
+      "id": "captured-exclusion",
+      "statement": "A declared captured artifact is excluded from prose scanning only by exact path and BLAKE3 digest in prose-captured.json.",
+      "loud_refusal": "prose-refused"
     }
   ],
   "planted": {
