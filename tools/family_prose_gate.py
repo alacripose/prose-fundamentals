@@ -44,9 +44,9 @@ A project may declare captured artifacts in prose-captured.json at its root.
 Each entry names one exact relative path and its BLAKE3 digest.  A matching
 artifact leaves the prose surface and is reported.  Undeclared files stay on it.
 
-A project is read up to MAX_FILES_PER_PROJECT files of at most MAX_FILE_BYTES
-each.  Reaching the cap is recorded as capped, never hidden, so a large tree
-cannot silently stand for a complete read.
+A project is read in full: every tracked candidate text file enters the scan in
+sorted path order.  There is no per-project file count cap and no file size skip,
+so a pass cannot depend on walk order or on a dropped file.
     debian-transport-not-in-this-driver   a Debian project, named not dropped
 """
 from __future__ import annotations
@@ -85,8 +85,6 @@ DECIDED = {'decided': '2026-12-01', 'by': 'owner', 'conflicts': 6,
            'floor': 'per-project', 'gate': 'prose-fundamentals'}
 
 TEXT_SUFFIXES = {'.py', '.mjs', '.js', '.ts', '.go', '.html', '.htm', '.json', '.md', '.txt'}
-MAX_FILES_PER_PROJECT = 400
-MAX_FILE_BYTES = 200000
 CAPTURED_FILE = 'prose-captured.json'
 CAPTURED_SCHEMA = 'prose-fundamentals.captured/1'
 CAPTURED_DIGEST = re.compile(r'^blake3:[0-9a-f]{64}$')
@@ -812,8 +810,6 @@ def captured_declaration(root):
     def invalid(detail):
         return {}, {'code': 'captured-declaration-invalid', 'detail': detail}
     try:
-        if manifest.stat().st_size > MAX_FILE_BYTES:
-            return invalid(CAPTURED_FILE + ' exceeds MAX_FILE_BYTES')
         data = json.loads(manifest.read_text(encoding='utf-8'))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
         return invalid(str(error))
@@ -854,22 +850,26 @@ def project_files(root, tracked_only=True):
     """Prose surfaces, not build output, dependency trees or run logs.
 
     os.walk prunes the directory names in place, so a dependency tree is never
-    entered at all.  rglob would recurse through it and filter afterwards, which
-    is the difference between seconds and minutes on a large project.  Inside a
-    git work tree, only tracked files are candidates.
+    entered at all.  Directory and file names are sorted at every level and the
+    candidates are yielded in one sorted POSIX-relative path order, so the tree
+    is the same on every machine.  Inside a git work tree, only tracked files are
+    candidates.  There is no per-project file count cap and no file size skip.
     """
     base = pathlib.Path(root)
     if not base.exists():
         return
     tracked = tracked_paths(base) if tracked_only else None
+    candidates = []
     for current, dirnames, filenames in os.walk(base):
-        dirnames[:] = [name for name in dirnames if name.lower() not in PRUNE]
-        for name in filenames:
+        dirnames[:] = sorted(name for name in dirnames if name.lower() not in PRUNE)
+        for name in sorted(filenames):
             if pathlib.Path(name).suffix.lower() in TEXT_SUFFIXES:
                 path = pathlib.Path(current) / name
                 if tracked is not None and path.resolve() not in tracked:
                     continue
-                yield path
+                candidates.append(path)
+    for path in sorted(candidates, key=lambda item: item.relative_to(base).as_posix()):
+        yield path
 
 
 def scan_project(root, floor=1, tracked_only=True):
@@ -900,13 +900,8 @@ def scan_project(root, floor=1, tracked_only=True):
     sample = []
     captured_out = []
     for path in project_files(root, tracked_only):
-        if files >= MAX_FILES_PER_PROJECT:
-            capped = True
-            break
         try:
-            if path.stat().st_size > MAX_FILE_BYTES:
-                skipped_large += 1
-                continue
+            path.stat()
         except OSError:
             continue
         files += 1
@@ -1177,7 +1172,7 @@ def selftest():
         (root / 'docs').mkdir(parents=True)
         (root / 'prose-requests.json').write_text(json.dumps({'requests': []}), encoding='utf-8')
         (root / 'docs' / 'clean.md').write_text('A clean sentence sits here.' + chr(10), encoding='utf-8')
-        (root / 'probes' / 'capture.txt').write_text(captured_text, encoding='utf-8')
+        (root / 'probes' / 'capture.txt').write_bytes(captured_text.encode('utf-8'))
         actual = digest or ('blake3:' + blake3(captured_text.encode('utf-8')).hexdigest())
         (root / CAPTURED_FILE).write_text(json.dumps({
             'schema': CAPTURED_SCHEMA,
@@ -1202,6 +1197,31 @@ def selftest():
         'schema': CAPTURED_SCHEMA,
         'captured': [{'path': 'probes/absent.txt', 'digest': 'blake3:' + '0' * 64}],
     }), encoding='utf-8')
+    order_root = base / 'order-project'
+    (order_root / 'zeta').mkdir(parents=True)
+    (order_root / 'alpha').mkdir(parents=True)
+    (order_root / 'prose-requests.json').write_text(
+        json.dumps({'requests': [{'whole_surface': True}]}), encoding='utf-8')
+    for folder, name in (('zeta', 'b.md'), ('zeta', 'a.md'),
+                         ('alpha', 'second.md'), ('alpha', 'first.md')):
+        (order_root / folder / name).write_text('A clean sentence sits here.' + chr(10), encoding='utf-8')
+    (order_root / 'middle.md').write_text('A clean sentence sits here.' + chr(10), encoding='utf-8')
+    (order_root / 'zeta' / 'bad.md').write_text(
+        'A clean sentence carries a semicolon; here.' + chr(10), encoding='utf-8')
+    complete_root = base / 'complete-project'
+    (complete_root / 'docs').mkdir(parents=True)
+    (complete_root / 'prose-requests.json').write_text(
+        json.dumps({'requests': [{'whole_surface': True}]}), encoding='utf-8')
+    for index in range(405):
+        (complete_root / 'docs' / ('f%03d.md' % index)).write_text(
+            'A clean sentence sits here.' + chr(10), encoding='utf-8')
+    large_root = base / 'large-project'
+    (large_root / 'docs').mkdir(parents=True)
+    (large_root / 'prose-requests.json').write_text(
+        json.dumps({'requests': [{'whole_surface': True}]}), encoding='utf-8')
+    (large_root / 'docs' / 'big.md').write_text(
+        (' ' * 200000) + chr(10) + 'A clean sentence carries a semicolon; here.' + chr(10),
+        encoding='utf-8')
     observed = {}
     for name, (_, expected) in cases.items():
         found, _, _ = scan_file(base / name, ['*'], True)
@@ -1270,6 +1290,63 @@ def selftest():
         'expected': ['captured-artifact-missing'], 'rules': [captured_missing['code']],
         'held': (captured_missing['state'] == 'refused'
                  and captured_missing.get('code') == 'captured-artifact-missing')}
+    order_normal = [path.relative_to(order_root).as_posix()
+                    for path in project_files(order_root, tracked_only=False)]
+    normal_scan = scan_project(order_root, 1, tracked_only=False)
+    original_walk = os.walk
+
+    def scrambled_walk(top, *walk_args, **walk_kwargs):
+        for current, dirnames, filenames in original_walk(top, *walk_args, **walk_kwargs):
+            yield current, list(reversed(sorted(dirnames))), list(reversed(sorted(filenames)))
+
+    try:
+        os.walk = scrambled_walk
+        order_scrambled = [path.relative_to(order_root).as_posix()
+                           for path in project_files(order_root, tracked_only=False)]
+        scrambled_scan = scan_project(order_root, 1, tracked_only=False)
+    finally:
+        os.walk = original_walk
+    order_held = (order_normal == order_scrambled == sorted(order_normal)
+                  and normal_scan['files'] == scrambled_scan['files']
+                  and normal_scan['prose_strings'] == scrambled_scan['prose_strings']
+                  and normal_scan['findings'] == scrambled_scan['findings'] > 0
+                  and normal_scan['sample'] == scrambled_scan['sample']
+                  and normal_scan['state'] == scrambled_scan['state'] == 'refused')
+    observed['deterministic-order'] = {
+        'expected': ['same-sorted-order'], 'rules': [str(order_held)], 'held': order_held}
+    complete_paths = list(project_files(complete_root, tracked_only=False))
+    complete_scan = scan_project(complete_root, 1, tracked_only=False)
+    (complete_root / 'docs' / 'zzz-violation.md').write_text(
+        'A clean sentence carries a semicolon; here.' + chr(10), encoding='utf-8')
+    after_paths = list(project_files(complete_root, tracked_only=False))
+    after_scan = scan_project(complete_root, 1, tracked_only=False)
+    complete_held = (len(complete_paths) > 400
+                     and complete_scan.get('files') == len(complete_paths)
+                     and complete_scan.get('state') == 'pass'
+                     and complete_scan.get('capped') is False
+                     and complete_scan.get('partial') is False
+                     and complete_scan.get('skipped_large') == 0
+                     and after_scan.get('files') == len(after_paths)
+                     and after_scan.get('capped') is False
+                     and after_scan.get('state') == 'refused'
+                     and any(row.get('file') == 'docs/zzz-violation.md'
+                             for row in after_scan.get('sample', [])))
+    observed['complete-scan'] = {
+        'expected': ['complete-beyond-400', 'cap-removed'],
+        'rules': [str(complete_scan.get('files')), str(after_scan.get('files'))],
+        'held': complete_held}
+    large_paths = list(project_files(large_root, tracked_only=False))
+    large_scan = scan_project(large_root, 1, tracked_only=False)
+    large_held = (large_scan.get('files') == len(large_paths) == 2
+                  and large_scan.get('skipped_large') == 0
+                  and large_scan.get('partial') is False
+                  and large_scan.get('capped') is False
+                  and large_scan.get('state') == 'refused'
+                  and large_scan.get('findings', 0) >= 1)
+    observed['complete-large-file'] = {
+        'expected': ['large-file-read'],
+        'rules': [str(large_scan.get('files')), str(large_scan.get('findings'))],
+        'held': large_held}
     sql_hits, _, _ = scan_file(base / 'docs' / 'query.py')
     page = scan_project(base, 1, tracked_only=False)
     transcript_hits, _, _ = scan_file(base / 'docs' / 'session.out.txt')
@@ -1296,6 +1373,9 @@ def selftest():
     shutil.rmtree(base)
     return {'cases': observed, 'sql_findings': len(sql_hits), 'evidence_files': page.get('evidence_files'),
             'banned': banned_codes, 'label': label, 'control_bytes': leftover,
+            'deterministic': observed['deterministic-order']['held'],
+            'complete': observed['complete-scan']['held'],
+            'large_file': observed['complete-large-file']['held'],
             'page': page['state'], 'rewrite': rewritten['after'], 'state': state}
 
 
