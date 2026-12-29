@@ -39,10 +39,28 @@ Refusals, each named:
     captured-declaration-invalid  prose-captured.json is malformed or names an unsafe path
     captured-artifact-missing  a declared captured artifact is not a file under the root
     captured-digest-mismatch   a declared captured artifact does not match its BLAKE3 digest
+    record-secret              a record file carries a secret pattern
+    record-claim-unsupported   a record sentence makes a claim with no evidence beside it
+    exempt-declaration-invalid prose-exempt.json is malformed or lacks a reason or digest
+    exempt-path-refused        an exemption names a path outside the project
+    exempt-digest-mismatch     an exempt file no longer matches its recorded digest
+    exempt-file-missing        an exemption names a file that is absent
 
 A project may declare captured artifacts in prose-captured.json at its root.
 Each entry names one exact relative path and its BLAKE3 digest.  A matching
 artifact leaves the prose surface and is reported.  Undeclared files stay on it.
+
+Scope rule (2026-12-29):
+    prose surface   landing pages (.html and .htm), build, status, FAQ, README, posts
+                    and docs Markdown or text, and declared copy files. The prose rules
+                    judge these files, and their findings stay exactly as before.
+    record surface  tickets, journals, logs, evidence, and command output files
+                    (.out, .log, .jsonl, .claim, .out.txt, .ocr.txt, .session.txt,
+                    .line.txt). A record gets the record check instead of prose rules.
+                    A page is never a record, whatever directory holds it.
+    exemption       prose-exempt.json at the project root is the one named, recorded
+                    bypass. Each entry holds path, reason and BLAKE3 digest. The gate
+                    reports every exemption and refuses a stale digest.
 
 A project is read up to MAX_FILES_PER_PROJECT files of at most MAX_FILE_BYTES
 each.  Reaching the cap is recorded as capped, never hidden, so a large tree
@@ -624,6 +642,30 @@ def evidence_surface(path):
     return bool(re.search(EVIDENCE_NAME, path.name.lower()))
 
 
+# The scope rule in code. Prose pages stay prose; named record paths and command
+# output files get the record check. A page is never a record.
+RECORD_DIRS = frozenset({'tickets', 'journals', 'logs', 'evidence'})
+RECORD_SUFFIXES = ('.out.txt', '.ocr.txt', '.session.txt', '.line.txt',
+                   '.out', '.log', '.jsonl', '.claim')
+
+
+def file_role(path):
+    """Return 'record' for a record file, otherwise 'prose'.
+
+    The scope rule is explicit: landing, build, status, FAQ, README, posts and docs
+    stay on the prose surface. Tickets, journals, logs, evidence and command output
+    are records. A page is never a record, whatever directory holds it.
+    """
+    suffix = path.suffix.lower()
+    if suffix in ('.html', '.htm'):
+        return 'prose'
+    if {part.lower() for part in path.parts} & RECORD_DIRS:
+        return 'record'
+    if path.name.lower().endswith(RECORD_SUFFIXES):
+        return 'record'
+    return 'prose'
+
+
 def prose_surface(path):
     """Where prose lives: documents, drawn pages, and declared copy files.
 
@@ -631,7 +673,7 @@ def prose_surface(path):
     gate never reads it.  Reading every literal is what turned a rule set into a
     noise machine, and it also made a pass over 55 projects take minutes.
     """
-    if evidence_surface(path):
+    if evidence_surface(path) or file_role(path) == 'record':
         return False
     suffix = path.suffix.lower()
     if suffix in ('.md', '.txt') or suffix in ('.html', '.htm'):
@@ -719,6 +761,149 @@ def document_findings(number, text, lines, rows, terms):
     return findings
 
 
+# Record check. A record is data: commands, paths, digests, quoted output. It must
+# never carry a secret, and a claim in it must stand beside its evidence. Prose
+# style budgets do not apply to a record, and this check never changes a prose page.
+RECORD_SECRET_PATTERNS = (
+    ('pem-private-key', re.compile(r'-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY(?: BLOCK)?-----')),
+    ('github-token', re.compile(r'\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b')),
+    ('api-secret-key', re.compile(r'\bsk-[A-Za-z0-9]{20,}\b')),
+    ('aws-access-key', re.compile(r'\bAKIA[0-9A-Z]{16}\b')),
+    ('slack-token', re.compile(r'\bxox[baprs]-[A-Za-z0-9-]{10,}\b')),
+    ('bearer-token', re.compile(r'\bBearer\s+[A-Za-z0-9._~+/=-]{20,}')),
+    ('assigned-secret', re.compile(r'(?i)\b(?:password|passwd|secret|token|api[_-]?key)\s*[:=]\s*["\']?'
+                                   r'[A-Za-z0-9+/._-]{12,}')),
+)
+CLAIM_WORD = re.compile(
+    r'(?i)\b(?:passed|passes|fixed|verified|proven|proved|'
+    r'held|holds|succeeded|succeeds|confirmed|matched|matches|clean|ok)\b')
+EVIDENCE_BESIDE = re.compile(
+    r'(?i)(?:blake3:[0-9a-f]{8,}|sha256[: ]?[0-9a-f]{8,}|\b[0-9a-f]{7,40}\b|'
+    r'\[E\d+\]|\bexit(?:\s+code)?\s+`?\d+|held\s*[:=]\s*`?true|'
+    r'state\s*[:=]\s*`?pass|\b\d+\s+findings\b|`[^`]+`|'
+    r'\|\s*(?:true|false|pass|refused|open|closed)\s*\||'
+    r'[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+|'
+    r'[A-Za-z0-9_.-]+\.(?:md|json|log|txt|out|rs|py|exe|jsonl)|'
+    r'r-[a-z]+-[0-9a-f]{6,}|\breceipt\b|\bevidence\b|\bcommit\b|\brow\b)')
+INLINE_CODE = re.compile(r'`[^`]*`')
+
+
+def record_findings(path):
+    """Findings that fit a record: a secret, or a claim with no evidence beside it."""
+    try:
+        lines = path.read_text(encoding='utf-8', errors='replace').splitlines()
+    except OSError:
+        return []
+    findings = []
+    fenced = False
+    for number, line in enumerate(lines, 1):
+        if line.strip().startswith('```'):
+            fenced = not fenced
+            continue
+        for name, pattern in RECORD_SECRET_PATTERNS:
+            if pattern.search(line):
+                findings.append((number, 'record-secret', name))
+        if fenced:
+            continue
+        stripped = line.strip()
+        if not stripped or stripped.startswith('#') or not (set(stripped) - set('|-: ')):
+            continue
+        visible = INLINE_CODE.sub('code', line)
+        if CLAIM_WORD.search(visible):
+            beside = [line]
+            for step in (-1, 1):
+                index = number - 1 + step
+                while 0 <= index < len(lines) and not lines[index].strip():
+                    index += step
+                if 0 <= index < len(lines):
+                    beside.append(lines[index])
+            if not any(EVIDENCE_BESIDE.search(other) for other in beside):
+                findings.append((number, 'record-claim-unsupported', stripped[:80]))
+    return findings
+
+
+# One named, recorded exemption. prose-exempt.json at the project root carries the
+# path, reason and BLAKE3 digest of a file that must stay as it is. A bypass is
+# visible in the result and a stale digest refuses by name.
+EXEMPT_NAME = 'prose-exempt.json'
+EXEMPT_SCHEMA = 'prose-fundamentals.exempt/1'
+EXEMPT_DIGEST = re.compile(r'^blake3:[0-9a-f]{64}$')
+
+
+def file_blake3(path):
+    return 'blake3:' + blake3(path.read_bytes()).hexdigest()
+
+
+def read_exemptions(root):
+    """Read the exemption record at a project root. Returns (entries, error)."""
+    root = pathlib.Path(root)
+    register = root / EXEMPT_NAME
+    if not register.is_file():
+        return {}, None
+    try:
+        data = json.loads(register.read_text(encoding='utf-8'))
+    except (OSError, ValueError) as error:
+        return None, {'code': 'exempt-declaration-invalid', 'detail': 'not JSON: %s' % error}
+    if not isinstance(data, dict) or data.get('schema') != EXEMPT_SCHEMA:
+        return None, {'code': 'exempt-declaration-invalid',
+                      'detail': 'schema must be ' + EXEMPT_SCHEMA}
+    raw = data.get('exempt')
+    if not isinstance(raw, list):
+        return None, {'code': 'exempt-declaration-invalid', 'detail': 'exempt must be a list'}
+    entries = {}
+    for index, entry in enumerate(raw):
+        if not isinstance(entry, dict):
+            return None, {'code': 'exempt-declaration-invalid',
+                          'detail': 'entry %d is not an object' % index}
+        rel = entry.get('path')
+        reason = entry.get('reason')
+        digest = entry.get('digest')
+        if not isinstance(rel, str) or not rel.strip():
+            return None, {'code': 'exempt-path-refused', 'detail': 'entry %d has no path' % index}
+        rel = rel.replace('\\', '/').strip()
+        if rel.startswith('/') or '..' in rel.split('/') or pathlib.PurePosixPath(rel).is_absolute():
+            return None, {'code': 'exempt-path-refused', 'detail': rel}
+        if not isinstance(reason, str) or len(reason.strip()) < 8:
+            return None, {'code': 'exempt-declaration-invalid',
+                          'detail': 'entry %s needs a reason' % rel}
+        if not isinstance(digest, str) or not EXEMPT_DIGEST.match(digest):
+            return None, {'code': 'exempt-declaration-invalid',
+                          'detail': 'entry %s needs a blake3 digest' % rel}
+        if rel in entries:
+            return None, {'code': 'exempt-declaration-invalid', 'detail': 'duplicate path ' + rel}
+        entries[rel] = {'path': rel, 'reason': reason.strip(), 'digest': digest}
+    return entries, None
+
+
+def write_exemption(root, relative, reason):
+    """Write one named exemption entry with its reason and BLAKE3 digest."""
+    root = pathlib.Path(root)
+    if not isinstance(reason, str) or len(reason.strip()) < 8:
+        return None, {'code': 'exempt-declaration-invalid',
+                      'detail': 'a reason of at least 8 characters is required'}
+    rel = pathlib.Path(relative)
+    if rel.is_absolute():
+        try:
+            rel = rel.resolve().relative_to(root.resolve())
+        except ValueError:
+            return None, {'code': 'exempt-path-refused', 'detail': str(relative)}
+    rel_posix = rel.as_posix().replace('\\', '/')
+    if rel_posix.startswith('/') or '..' in rel_posix.split('/'):
+        return None, {'code': 'exempt-path-refused', 'detail': rel_posix}
+    target = root / rel_posix
+    if not target.is_file():
+        return None, {'code': 'exempt-file-missing', 'detail': rel_posix}
+    entries, error = read_exemptions(root)
+    if error:
+        return None, error
+    entry = {'path': rel_posix, 'reason': reason.strip(), 'digest': file_blake3(target)}
+    entries[rel_posix] = entry
+    body = {'schema': EXEMPT_SCHEMA,
+            'exempt': [entries[name] for name in sorted(entries)]}
+    (root / EXEMPT_NAME).write_text(json.dumps(body, indent=2) + '\n', encoding='utf-8')
+    return entry, None
+
+
 def scan_file(path, asked=None, has_register=None):
     """Return the findings, the drawn copy strings, and the prose strings read.
 
@@ -726,6 +911,8 @@ def scan_file(path, asked=None, has_register=None):
     prose is documents has no labels at all, and calling that a blinded extractor
     was the gate's own error, not the project's.
     """
+    if file_role(path) == 'record' or evidence_surface(path):
+        return record_findings(path), 0, 0
     if asked is None and has_register is None:
         asked, has_register = _REQUESTS_CONTEXT if _REQUESTS_CONTEXT is not None else ([], False)
     if not prose_surface(path):
@@ -876,21 +1063,48 @@ def scan_project(root, floor=1, tracked_only=True):
     root = pathlib.Path(root)
     if not root.is_dir():
         return {'root': str(root), 'state': 'project-unreached', 'code': 'project-unreached',
-                'files': 0, 'prose_files': 0, 'prose_strings': 0, 'evidence_files': 0,
+                'files': 0, 'prose_files': 0, 'prose_strings': 0, 'record_files': 0,
+                'evidence_files': 0, 'exempt_files': 0, 'exempt': [],
                 'copy_strings': 0, 'findings': 0, 'sample': []}
     captured, capture_error = captured_declaration(root)
     if capture_error:
         return {'root': str(root), 'state': 'refused', 'code': capture_error['code'],
                 'detail': capture_error['detail'], 'files': 0, 'prose_files': 0,
-                'prose_strings': 0, 'evidence_files': 0, 'copy_strings': 0, 'floor': floor,
+                'prose_strings': 0, 'record_files': 0, 'evidence_files': 0,
+                'exempt_files': 0, 'exempt': [], 'copy_strings': 0, 'floor': floor,
                 'findings': 0, 'sample': [], 'capped': False, 'skipped_large': 0,
                 'captured_files': 0, 'captured': []}
+    exempt_entries, exempt_error = read_exemptions(root)
+    if exempt_error:
+        return {'root': str(root), 'state': 'refused', 'code': exempt_error['code'],
+                'detail': exempt_error.get('detail', ''), 'files': 0, 'prose_files': 0,
+                'prose_strings': 0, 'record_files': 0, 'evidence_files': 0,
+                'exempt_files': 0, 'exempt': [], 'copy_strings': 0, 'floor': floor,
+                'findings': 0, 'sample': [], 'capped': False, 'skipped_large': 0,
+                'captured_files': 0, 'captured': []}
+    for rel, entry in sorted(exempt_entries.items()):
+        target = root / rel
+        if not target.is_file():
+            return {'root': str(root), 'state': 'refused', 'code': 'exempt-file-missing',
+                    'detail': rel, 'files': 0, 'prose_files': 0, 'prose_strings': 0,
+                    'record_files': 0, 'evidence_files': 0, 'exempt_files': 0, 'exempt': [],
+                    'copy_strings': 0, 'floor': floor, 'findings': 0, 'sample': [],
+                    'capped': False, 'skipped_large': 0, 'captured_files': 0, 'captured': []}
+        actual = file_blake3(target)
+        if actual != entry['digest']:
+            return {'root': str(root), 'state': 'refused', 'code': 'exempt-digest-mismatch',
+                    'detail': 'stated %s, computed %s for %s' % (entry['digest'], actual, rel),
+                    'files': 0, 'prose_files': 0, 'prose_strings': 0,
+                    'record_files': 0, 'evidence_files': 0, 'exempt_files': 0, 'exempt': [],
+                    'copy_strings': 0, 'floor': floor, 'findings': 0, 'sample': [],
+                    'capped': False, 'skipped_large': 0, 'captured_files': 0, 'captured': []}
     asked, register_path = request_register(root)
     has_register = register_path is not None
     global _REQUESTS_CONTEXT
     _REQUESTS_CONTEXT = (asked, has_register)
     files = 0
     prose_files = 0
+    record_files = 0
     evidence_files = 0
     copy_strings = 0
     prose_strings = 0
@@ -899,6 +1113,7 @@ def scan_project(root, floor=1, tracked_only=True):
     skipped_large = 0
     sample = []
     captured_out = []
+    exempt_out = []
     for path in project_files(root, tracked_only):
         if files >= MAX_FILES_PER_PROJECT:
             capped = True
@@ -909,12 +1124,17 @@ def scan_project(root, floor=1, tracked_only=True):
                 continue
         except OSError:
             continue
+        relative = path.relative_to(root).as_posix()
+        if relative in exempt_entries:
+            exempt_out.append(exempt_entries[relative])
+            continue
         files += 1
-        relative = str(path.relative_to(root)).replace(chr(92), '/')
         if relative in captured:
             captured_out.append(relative)
             continue
-        if prose_surface(path):
+        if file_role(path) == 'record' or evidence_surface(path):
+            record_files += 1
+        elif prose_surface(path):
             prose_files += 1
         if evidence_surface(path):
             evidence_files += 1
@@ -924,36 +1144,42 @@ def scan_project(root, floor=1, tracked_only=True):
         total += len(found)
         for number, code, detail in found[:6]:
             if len(sample) < 40:
-                sample.append({'file': str(path.relative_to(root)).replace(chr(92), '/'),
+                sample.append({'file': relative,
                                'line': number, 'code': code, 'detail': detail})
-    if prose_files == 0:
+    if prose_files == 0 and record_files == 0 and not exempt_out:
         return {'root': str(root), 'state': 'no-prose', 'code': 'no-prose-surface',
                 'partial': capped or skipped_large > 0,
-                'files': files, 'prose_files': 0, 'prose_strings': 0, 'evidence_files': evidence_files,
+                'files': files, 'prose_files': 0, 'prose_strings': 0, 'record_files': 0,
+                'evidence_files': evidence_files,
+                'exempt_files': len(exempt_out), 'exempt': exempt_out,
                 'copy_strings': 0, 'floor': floor,
                 'findings': 0, 'sample': [], 'capped': capped,
                 'skipped_large': skipped_large,
                 'captured_files': len(captured_out), 'captured': sorted(captured_out)}
     partial = capped or skipped_large > 0
-    if not has_register:
+    if not has_register and prose_files > 0:
         return {'root': str(root), 'state': 'refused', 'code': 'copy-register-absent',
-                'prose_files': prose_files, 'prose_strings': prose_strings, 'evidence_files': evidence_files,
-                'partial': partial,
+                'prose_files': prose_files, 'prose_strings': prose_strings,
+                'record_files': record_files, 'evidence_files': evidence_files,
+                'exempt_files': len(exempt_out), 'exempt': exempt_out, 'partial': partial,
                 'files': files, 'copy_strings': copy_strings, 'floor': floor,
                 'findings': total, 'sample': sample, 'capped': capped,
                 'skipped_large': skipped_large,
                 'captured_files': len(captured_out), 'captured': sorted(captured_out)}
-    if prose_strings < floor:
+    if prose_files > 0 and prose_strings < floor:
         return {'root': str(root), 'state': 'refused', 'code': 'gate-blinded',
-                'prose_files': prose_files, 'prose_strings': prose_strings, 'evidence_files': evidence_files,
-                'partial': partial,
+                'prose_files': prose_files, 'prose_strings': prose_strings,
+                'record_files': record_files, 'evidence_files': evidence_files,
+                'exempt_files': len(exempt_out), 'exempt': exempt_out, 'partial': partial,
                 'files': files, 'copy_strings': copy_strings, 'floor': floor,
                 'findings': total, 'sample': sample, 'capped': capped,
                 'skipped_large': skipped_large,
                 'captured_files': len(captured_out), 'captured': sorted(captured_out)}
     return {'root': str(root), 'state': 'pass' if total == 0 else 'refused',
-            'code': '' if total == 0 else 'prose-refused', 'prose_files': prose_files, 'evidence_files': evidence_files,
-            'prose_strings': prose_strings, 'partial': partial,
+            'code': '' if total == 0 else 'prose-refused', 'prose_files': prose_files,
+            'prose_strings': prose_strings, 'record_files': record_files,
+            'evidence_files': evidence_files, 'exempt_files': len(exempt_out),
+            'exempt': exempt_out, 'partial': partial,
             'files': files, 'copy_strings': copy_strings, 'floor': floor,
             'findings': total, 'sample': sample, 'capped': capped,
             'skipped_large': skipped_large,
@@ -1024,6 +1250,14 @@ def rewrite(text):
     return {'before': text, 'after': after, 'changed': after != text}
 
 
+def exemption_root_for(path):
+    base = path if path.is_dir() else path.parent
+    for candidate in (base, *base.parents):
+        if (candidate / EXEMPT_NAME).is_file():
+            return candidate
+    return None
+
+
 def scan(paths):
     """The devkit seam: hits shaped as rule and text, plus the strings read."""
     hits, seen = [], 0
@@ -1034,10 +1268,28 @@ def scan(paths):
             asked, register_path = request_register(parent)
             if register_path is not None:
                 break
+        root = exemption_root_for(target) if target.exists() else None
+        if root is not None:
+            entries, error = read_exemptions(root)
+            if error:
+                hits.append({'file': str(target), 'line': 0, 'rule': error['code'],
+                             'text': error.get('detail', '')})
+                continue
+            try:
+                rel = target.resolve().relative_to(root.resolve()).as_posix()
+            except ValueError:
+                rel = None
+            if rel in entries:
+                entry = entries[rel]
+                actual = file_blake3(target) if target.is_file() else 'missing'
+                if actual != entry['digest']:
+                    hits.append({'file': str(target), 'line': 0, 'rule': 'exempt-digest-mismatch',
+                                 'text': 'stated %s, computed %s' % (entry['digest'], actual)})
+                continue
         found, _, read = scan_file(target, asked, register_path is not None)
         seen += read
         for number, code, detail in found:
-            hits.append({'file': str(path), 'line': number, 'rule': code, 'text': detail})
+            hits.append({'file': str(target), 'line': number, 'rule': code, 'text': detail})
     return hits, seen
 
 
@@ -1177,7 +1429,7 @@ def selftest():
         (root / 'docs').mkdir(parents=True)
         (root / 'prose-requests.json').write_text(json.dumps({'requests': []}), encoding='utf-8')
         (root / 'docs' / 'clean.md').write_text('A clean sentence sits here.' + chr(10), encoding='utf-8')
-        (root / 'probes' / 'capture.txt').write_text(captured_text, encoding='utf-8')
+        (root / 'probes' / 'capture.txt').write_bytes(captured_text.encode('utf-8'))
         actual = digest or ('blake3:' + blake3(captured_text.encode('utf-8')).hexdigest())
         (root / CAPTURED_FILE).write_text(json.dumps({
             'schema': CAPTURED_SCHEMA,
@@ -1188,7 +1440,7 @@ def selftest():
     (failing_root / 'docs').mkdir(parents=True)
     (failing_root / 'prose-requests.json').write_text(json.dumps({'requests': []}), encoding='utf-8')
     (failing_root / 'docs' / 'clean.md').write_text('A clean sentence sits here.' + chr(10), encoding='utf-8')
-    (failing_root / 'probes' / 'leak.txt').write_text(captured_text, encoding='utf-8')
+    (failing_root / 'probes' / 'leak.txt').write_bytes(captured_text.encode('utf-8'))
     invalid_root = base / 'bad-declaration-project'
     (invalid_root / 'docs').mkdir(parents=True)
     (invalid_root / 'prose-requests.json').write_text(json.dumps({'requests': []}), encoding='utf-8')
@@ -1202,6 +1454,34 @@ def selftest():
         'schema': CAPTURED_SCHEMA,
         'captured': [{'path': 'probes/absent.txt', 'digest': 'blake3:' + '0' * 64}],
     }), encoding='utf-8')
+    # A ticket is a record: commands, paths, digests and quoted output must pass.
+    (base / 'tickets').mkdir()
+    ticket_record = (
+        '# T-0001: build record\n\n'
+        'Status: closed.\n\n'
+        '| Row | Value |\n|---|---|\n'
+        '| Branch | `emb/example` |\n'
+        '| Commit | `3de8be73c521526792cc28bd4ebb726b8dbbe13e` |\n'
+        '| Digest | `blake3:' + 'a' * 64 + '` |\n\n'
+        'The build passed with exit `0` and `0` findings in `docs/build.md`.\n\n'
+        '```text\n'
+        'cargo build --release; echo done\n'
+        'git log --oneline --date=iso | head -5\n'
+        '0x1f; a dash ' + chr(8212) + ' and a very long command output line with many words '
+        'that would break a prose sentence budget by a lot of words\n'
+        '```\n\n'
+        'Row `r-commit-18f56db7c2ecb328` is sent.\n')
+    (base / 'tickets' / 'T-0001.md').write_text(ticket_record, encoding='utf-8')
+    (base / 'tickets' / 'T-secret.md').write_text(
+        'Header: ' + '-----BEGIN ' + 'PRIVATE KEY-----' + chr(10), encoding='utf-8')
+    (base / 'tickets' / 'T-claim.md').write_text(
+        'The build passed and the gate is clean.' + chr(10), encoding='utf-8')
+    (base / 'landing').mkdir()
+    (base / 'landing' / 'index.html').write_text(SELFTEST_PAGE, encoding='utf-8')
+    ticket_hits, _, _ = scan_file(base / 'tickets' / 'T-0001.md')
+    secret_rules = sorted({code for _, code, _ in scan_file(base / 'tickets' / 'T-secret.md')[0]})
+    claim_rules = sorted({code for _, code, _ in scan_file(base / 'tickets' / 'T-claim.md')[0]})
+    landing_rules = sorted({code for _, code, _ in scan_file(base / 'landing' / 'index.html')[0]})
     observed = {}
     for name, (_, expected) in cases.items():
         found, _, _ = scan_file(base / name, ['*'], True)
@@ -1211,6 +1491,56 @@ def selftest():
                           'held': (not rules) if expected is None else all(
                               any(rule == want or rule.startswith(want + ' ')
                                   for rule in rules) for want in wanted)}
+    observed['tickets/T-0001.md'] = {
+        'expected': [], 'rules': sorted({code for _, code, _ in ticket_hits}),
+        'held': not ticket_hits and file_role(base / 'tickets' / 'T-0001.md') == 'record'}
+    observed['tickets/T-secret.md'] = {
+        'expected': ['record-secret'], 'rules': secret_rules,
+        'held': 'record-secret' in secret_rules}
+    observed['tickets/T-claim.md'] = {
+        'expected': ['record-claim-unsupported'], 'rules': claim_rules,
+        'held': 'record-claim-unsupported' in claim_rules}
+    observed['landing/index.html'] = {
+        'expected': ['ui-budget'], 'rules': landing_rules,
+        'held': any(rule == 'ui-budget' or rule.startswith('ui-budget ') for rule in landing_rules)}
+    # A project with a ticket and a clean document passes, and a ticket-only project is not blinded.
+    record_root = base / 'record-project'
+    (record_root / 'tickets').mkdir(parents=True)
+    (record_root / 'tickets' / 'T-0001.md').write_text(ticket_record, encoding='utf-8')
+    (record_root / 'README.md').write_text('# Record project' + chr(10) + chr(10) + 'A clean sentence sits here.' + chr(10), encoding='utf-8')
+    (record_root / 'prose-requests.json').write_text(json.dumps({'requests': [{'whole_surface': True, 'where': 'selftest'}]}), encoding='utf-8')
+    record_scan = scan_project(record_root, 1, tracked_only=False)
+    ticket_only = base / 'ticket-only'
+    (ticket_only / 'tickets').mkdir(parents=True)
+    (ticket_only / 'tickets' / 'T-0001.md').write_text(ticket_record, encoding='utf-8')
+    (ticket_only / 'prose-requests.json').write_text(json.dumps({'requests': []}), encoding='utf-8')
+    ticket_only_scan = scan_project(ticket_only, 1, tracked_only=False)
+    # One named, recorded exemption: visible reason and digest, stale digest refuses.
+    exempt_root = base / 'exempt-project'
+    (exempt_root / 'landing').mkdir(parents=True)
+    (exempt_root / 'landing' / 'index.html').write_text(SELFTEST_PAGE, encoding='utf-8')
+    (exempt_root / 'prose-requests.json').write_text(json.dumps({'requests': [{'whole_surface': True, 'where': 'selftest'}]}), encoding='utf-8')
+    exempt_before = scan_project(exempt_root, 1, tracked_only=False)
+    exempt_entry, exempt_error = write_exemption(
+        exempt_root, 'landing/index.html', 'This legal page must stay verbatim.')
+    exempt_after = scan_project(exempt_root, 1, tracked_only=False)
+    empty_entry, empty_error = write_exemption(exempt_root, 'landing/index.html', '')
+    outside_entry, outside_error = write_exemption(exempt_root, '../doc.md', 'A reason long enough.')
+    (exempt_root / 'landing' / 'index.html').write_text(SELFTEST_PAGE + ' extra', encoding='utf-8')
+    exempt_stale = scan_project(exempt_root, 1, tracked_only=False)
+    observed['exempt/record'] = {
+        'expected': ['exempt-declaration-invalid', 'exempt-digest-mismatch', 'exempt-path-refused'],
+        'rules': sorted({code for code in (
+            (empty_error or {}).get('code'), (outside_error or {}).get('code'),
+            exempt_stale.get('code')) if code}),
+        'held': (exempt_before.get('state') == 'refused' and exempt_error is None
+                 and exempt_entry is not None and len(exempt_entry['digest']) == 71
+                 and exempt_after.get('state') == 'pass'
+                 and exempt_after.get('exempt_files') == 1
+                 and exempt_after.get('exempt', [{}])[0].get('reason') == 'This legal page must stay verbatim.'
+                 and (empty_error or {}).get('code') == 'exempt-declaration-invalid'
+                 and (outside_error or {}).get('code') == 'exempt-path-refused'
+                 and exempt_stale.get('code') == 'exempt-digest-mismatch')}
     bad_hits, _, _ = scan_file(base / 'bad' / 'AGENTS.md')
     bad_rules = sorted({code for _, code, _ in bad_hits})
     observed['bad/AGENTS.md'] = {'expected': ['register-digest-mismatch'], 'rules': bad_rules,
@@ -1289,12 +1619,28 @@ def selftest():
                        and shaped_hits == 0 and carries_hits and page_named_hits
                        and len(carries_hits) >= 1
                        and page.get('evidence_files') == 7 and page['state'] == 'refused'
+                       and record_scan.get('state') == 'pass' and record_scan.get('findings') == 0
+                       and record_scan.get('record_files') == 1 and record_scan.get('prose_files') == 1
+                       and ticket_only_scan.get('state') == 'pass'
+                       and ticket_only_scan.get('record_files') == 1
                        and rewritten['changed'] and chr(8212) not in rewritten['after']
                        and any(code.startswith('word: robust') for code in banned_codes)
                        and any(code == 'read-aloud: token' for code in label)
                        and not leftover) else 'refused'
     shutil.rmtree(base)
-    return {'cases': observed, 'sql_findings': len(sql_hits), 'evidence_files': page.get('evidence_files'),
+    return {'cases': observed, 'sql_findings': len(sql_hits),
+            'evidence_files': page.get('evidence_files'),
+            'record_scan': {'state': record_scan.get('state'),
+                            'findings': record_scan.get('findings'),
+                            'record_files': record_scan.get('record_files'),
+                            'prose_files': record_scan.get('prose_files')},
+            'ticket_only': {'state': ticket_only_scan.get('state'),
+                            'findings': ticket_only_scan.get('findings'),
+                            'record_files': ticket_only_scan.get('record_files')},
+            'exempt': {'after': exempt_after.get('state'),
+                       'exempt_files': exempt_after.get('exempt_files'),
+                       'reason': (exempt_after.get('exempt') or [{}])[0].get('reason'),
+                       'stale_code': exempt_stale.get('code')},
             'banned': banned_codes, 'label': label, 'control_bytes': leftover,
             'page': page['state'], 'rewrite': rewritten['after'], 'state': state}
 
@@ -1306,7 +1652,14 @@ def main(argv=None):
     parser.add_argument('--family', action='store_true')
     parser.add_argument('--selftest', action='store_true')
     parser.add_argument('--rewrite', default='')
+    parser.add_argument('--exempt', default='')
+    parser.add_argument('--reason', default='')
     args = parser.parse_args(argv)
+    if args.exempt:
+        root = resolve(args.root) or str(ROOT)
+        entry, error = write_exemption(root, args.exempt, args.reason)
+        print(json.dumps({'exempt': entry, 'refusal': error}, indent=2))
+        return 0 if entry else 1
     if args.rewrite:
         source = pathlib.Path(resolve(args.rewrite))
         print(json.dumps(rewrite(source.read_text(encoding='utf-8')), indent=2))
