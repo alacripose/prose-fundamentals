@@ -120,6 +120,26 @@
       "id": "captured-exclusion",
       "statement": "A declared captured artifact is excluded from prose scanning only by exact path and BLAKE3 digest in prose-captured.json.",
       "loud_refusal": "prose-refused"
+    },
+    {
+      "id": "record-scope",
+      "statement": "Records are checked as records, and prose pages keep the prose rules unchanged.",
+      "loud_refusal": "prose-refused"
+    },
+    {
+      "id": "record-secret",
+      "statement": "A record never carries a secret pattern.",
+      "loud_refusal": "record-secret"
+    },
+    {
+      "id": "record-claim-unsupported",
+      "statement": "A claim in a record stands beside its evidence.",
+      "loud_refusal": "record-claim-unsupported"
+    },
+    {
+      "id": "recorded-exemption",
+      "statement": "A file leaves the gate only through prose-exempt.json with its path, reason and digest.",
+      "loud_refusal": "exempt-digest-mismatch"
     }
   ],
   "planted": {
