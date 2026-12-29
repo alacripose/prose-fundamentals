@@ -25,3 +25,56 @@ way in both places. To change the rule set, change it here, push, and update the
 in the projects that call it.
 
 `fundamentals.json` records the rule set. `tools/account.py` reads a project's prose surface.
+
+## Scope rule
+
+The gate judges prose pages and prose documents. It reads landing pages, build, status, FAQ, README, posts and docs files. It also reads declared copy files.
+
+The existing prose rules and findings for those files do not change.
+
+The gate treats these files as records:
+
+- Files under `tickets/`, `journals/`, `logs/` and `evidence/` directories.
+- Command output files ending in `.out`, `.out.txt`, `.ocr.txt`, `.session.txt`, `.line.txt`, `.log`, `.jsonl` and `.claim`.
+
+A page is never a record, whatever directory holds it.
+
+## Record check
+
+A record is data, not prose. The prose style budgets do not apply to a record. The record check refuses two things by name:
+
+- `record-secret`: a secret pattern such as a private key, token, API key or password assignment.
+- `record-claim-unsupported`: a claim word such as passed, verified, proven, held, matched or clean with no evidence beside it. Evidence means a digest, hash, exit code, path, commit, row id or backticked value. It also means an evidence word on the same line or the next non-empty line.
+
+A clean record passes with zero findings. Result fields `record_files`, `prose_files`, `exempt_files` and `exempt` show what the gate read.
+
+## Recorded exemption
+
+`prose-exempt.json` at the project root is the only named bypass. The schema is `prose-fundamentals.exempt/1`. Each entry carries the relative `path`, a `reason` of at least 8 characters, and the exact BLAKE3 `digest`.
+
+The gate reports every exemption in `exempt` and `exempt_files`. A stale digest refuses `exempt-digest-mismatch`. A malformed entry refuses `exempt-declaration-invalid`.
+
+A path outside the project refuses `exempt-path-refused`. A missing file refuses `exempt-file-missing`.
+
+Write one entry from the command line:
+
+```text
+python tools/family_prose_gate.py --root <project> --exempt <relative-path> --reason "<why>"
+```
+
+Example declaration:
+
+```json
+{
+  "schema": "prose-fundamentals.exempt/1",
+  "exempt": [
+    {"path": "landing/index.html", "reason": "This page must stay verbatim.", "digest": "blake3:64-hex"}
+  ]
+}
+```
+
+## Tests
+
+`python tools/family_prose_gate.py --selftest` runs the planted cases. It proves a ticket full of commands passes and a weak landing page fails.
+
+It also proves record secrets fail, unsupported claims fail and a stale exemption fails. The existing planted prose cases must still hold.
