@@ -1,6 +1,6 @@
 # PROSE-0002: align the prose checkout to the CI pin
 
-Status: open.
+Status: closed.
 
 ## One: identity
 
@@ -69,3 +69,11 @@ Gate sha256 before: a65a39434d3f9d7b99e01d42c3e36333817ce898fec1bd91a2592f8226ed
 Gate sha256 after: 9305cb71e64f326e9f2408c72051add028a699e8376060bdd98759ce85101921.
 Pinned checker report: pin 3de8be73c521526792cc28bd4ebb726b8dbbe13e, sha256 9305cb71e64f326e9f2408c72051add028a699e8376060bdd98759ce85101921, findings 0, state pass.
 ```
+
+## Eight: pin refresh on 2027-01-01
+
+Buffy directed Wick to refresh the sibling checkout to pin `77476e696bc6bdc3ec25877cd39534a2220542c2`. The checkout sits detached at that commit. The gate sha256 is `14b815410e049841e78ef65d8b4c04b2fd5b2e922664a967e55b07b27f3ebfa7`.
+
+The office ticket is `T-BUFFY-0086`. The office pull request is `#248` with merge `fc2084757083a14c951bac2ffe797967573ec993`.
+
+I kept the local README edit `Two machine rule` at `probes/T-BUFFY-0086/preserved-prose-fundamentals/README.md` and `probes/T-BUFFY-0086/preserved-prose-fundamentals/README.local.patch`. Do not land that edit without its own ticket and the gate.
