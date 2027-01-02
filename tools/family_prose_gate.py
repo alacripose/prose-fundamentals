@@ -441,27 +441,84 @@ FENCE_LISTING = re.compile(
     r'[A-Za-z0-9_.-]+\.(?:md|json|log|txt|py|sh|js|ts|rs|exe|jsonl|tsv|out)\b)')
 FENCE_CODE_HINT = re.compile(
     r'(?:=>|^[{}]$|[{}]\s*$|\bstd::|#!/|^\s*#include\b|'
+    r'^\s*(?:-\s+)?[A-Za-z_][\w.-]*:\s*(?:\||>|.*)$|'
     r'\b(?:def|class|return|import|from|const|let|var|function|if|for|while|switch|case)\b.*[({:])')
 
 
-def fence_is_code(info, lines):
-    """A fenced block is skipped only when it is code, a command or a listing.
-
-    The info string alone is not enough: a sentence in a ```text block is prose.
-    Plain commands and path listings also count as code-shaped data.
-    """
-    tag = info.strip().lower().split()[0] if info.strip() else ''
-    if tag in FENCE_CODE_LANGS:
+def fence_command_line(line):
+    """A command needs command shape, not only a command word."""
+    if not FENCE_COMMAND.match(line):
+        return False
+    if line.startswith('$ '):
         return True
+    if any(token in line for token in ('/', ' --', ' -', '.py', '.exe', '.sh', '.rs')):
+        return True
+    return bool(re.match(r'^(?:git|make|cargo|go|npm|pnpm|python3?|bash|sh)\s+[a-z][\w-]*\s*$', line))
+
+
+def fence_is_code(info, lines):
+    """A fenced block is skipped only when it reads as code, command or listing.
+
+    The info string is a tag, not proof. A prose paragraph tagged `sh` or `python`
+    stays prose. One command word among prose lines does not make the block code.
+    """
+    del info
     nonblank = [line.strip() for line in lines if line.strip()]
     if not nonblank:
         return True
-    if any(FENCE_COMMAND.match(line) for line in nonblank[:3]):
-        return True
     if all(FENCE_LISTING.match(line) for line in nonblank):
         return True
+    if all(fence_command_line(line) for line in nonblank):
+        return True
     hints = sum(1 for line in nonblank if FENCE_CODE_HINT.search(line))
+    if len(nonblank) == 1:
+        return hints >= 1
     return hints >= max(2, len(nonblank) // 2)
+
+
+QUOTE_MARKER = re.compile(r'^\s*<!--\s*quote(?:\s*:\s*(.*?))?\s*-->\s*$')
+
+
+def quote_surface(lines):
+    """Return lines held on the quote surface and findings for quote markers.
+
+    A marked, attributed blockquote is evidence, exempt from style rules. An
+    unmarked blockquote and a marker without a source each produce a finding.
+    """
+    skip, findings = set(), []
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        marker = QUOTE_MARKER.match(line)
+        if marker:
+            source = (marker.group(1) or '').strip()
+            number = index + 1
+            cursor = index + 1
+            if cursor < len(lines) and lines[cursor].lstrip().startswith('>'):
+                skip.add(number)
+                if not source:
+                    findings.append((number, 'quote-unattributed',
+                                     'quote marker names no source'))
+                while cursor < len(lines) and lines[cursor].lstrip().startswith('>'):
+                    skip.add(cursor + 1)
+                    cursor += 1
+                index = cursor
+                continue
+            findings.append((number, 'quote-unmarked',
+                             'quote marker has no blockquote below it'))
+            skip.add(number)
+            index += 1
+            continue
+        if line.lstrip().startswith('>'):
+            number = index + 1
+            while index < len(lines) and lines[index].lstrip().startswith('>'):
+                skip.add(index + 1)
+                index += 1
+            findings.append((number, 'quote-unmarked',
+                             'blockquote carries no quote marker'))
+            continue
+        index += 1
+    return skip, findings
 
 
 def markdown_lines(path):
@@ -548,10 +605,14 @@ def markdown_lines(path):
         block.append(cleaned)
 
     lines = path.read_text(encoding='utf-8', errors='replace').splitlines()
+    quote_skip, _ = quote_surface(lines)
     index = 0
     while index < len(lines):
         number = index + 1
         line = lines[index].strip()
+        if number in quote_skip:
+            index += 1
+            continue
         if line.startswith('```'):
             flush()
             info = line[3:].strip()
@@ -877,22 +938,21 @@ def secret_findings(path):
 
 
 def record_claim_findings(path):
-    """A record claim without evidence beside it counts, and never holds."""
+    """A record claim without evidence beside it counts, and never holds.
+
+    Fenced prose is read like body text. Only a fence that reads as code skips.
+    """
     try:
         lines = path.read_text(encoding='utf-8', errors='replace').splitlines()
     except OSError:
         return []
     findings = []
-    fenced = False
-    for number, line in enumerate(lines, 1):
-        if line.strip().startswith('```'):
-            fenced = not fenced
-            continue
-        if fenced:
-            continue
+
+    def inspect(number):
+        line = lines[number - 1]
         stripped = line.strip()
         if not stripped or stripped.startswith('#') or not (set(stripped) - set('|-: ')):
-            continue
+            return
         visible = INLINE_CODE.sub('code', line)
         if CLAIM_WORD.search(visible):
             beside = [line]
@@ -904,6 +964,26 @@ def record_claim_findings(path):
                     beside.append(lines[index])
             if not any(EVIDENCE_BESIDE.search(other) for other in beside):
                 findings.append((number, 'record-claim-unsupported', stripped[:80]))
+
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        if line.strip().startswith('```'):
+            info = line.strip()[3:].strip()
+            start = index + 1
+            body = []
+            index += 1
+            while index < len(lines) and not lines[index].strip().startswith('```'):
+                body.append(lines[index])
+                index += 1
+            if index < len(lines):
+                index += 1
+            if not fence_is_code(info, body):
+                for offset in range(len(body)):
+                    inspect(start + offset + 1)
+            continue
+        inspect(index + 1)
+        index += 1
     return findings
 
 
@@ -1026,6 +1106,9 @@ def scan_file(path, asked=None, has_register=None, root=None):
         for finding in (fixture_canon(text), audit_canon(text)):
             if finding:
                 findings.append(finding)
+    if document:
+        _, quote_findings = quote_surface(masked)
+        findings.extend(quote_findings)
     rows = evidence_rows(masked) if document else {}
     terms = terms_lines(masked) if document else set()
     if rows:
@@ -1501,10 +1584,18 @@ def selftest():
                        'is a long sentence.\n', 'sentence-budget'),
         'table.md': ('| A | B |\n|---|---|\n| the server owns the event; the client owns nothing | x |\n',
                      'no-semicolon'),
-        'quote.md': ('> This quoted line carries a semicolon; and it says the plugin is seamless.\n',
-                     'no-semicolon'),
+        'quote.md': ('<!-- quote: owner, 2026-12-01 -->\n> This quoted line carries a semicolon; and it says the plugin is seamless.\n',
+                     None),
+        'quote-unmarked.md': ('> This quoted line carries a semicolon; and it says the plugin is seamless.\n',
+                              'quote-unmarked'),
+        'quote-unattributed.md': ('<!-- quote: -->\n> This quoted line carries a semicolon.\n',
+                                  'quote-unattributed'),
         'fenced-sentence.md': ('```text\nThe server owns the event; the client owns nothing.\n```\n',
                                'no-semicolon'),
+        'fenced-python-prose.md': ('```python\nThe server owns the event; the client owns nothing.\n```\n',
+                                   'no-semicolon'),
+        'fenced-command-word.md': ('```sh\npython\nThe server owns the event; the client owns nothing.\n```\n',
+                                   'no-semicolon'),
         'fenced-command.md': ('```sh\ngit status --short\n```\n', None),
         'fenced-command-plain.md': ('```\npython tools/prose_check.py --paths docs/readme.md\n```\n', None),
         'fixture.md': (fixture_block('This line carries a semicolon; and it says the plugin is seamless.'), None),
@@ -1607,11 +1698,14 @@ def selftest():
         'Header: ' + '-----BEGIN ' + 'PRIVATE KEY-----' + chr(10), encoding='utf-8')
     (base / 'tickets' / 'T-claim.md').write_text(
         'The build passed and the gate is clean.' + chr(10), encoding='utf-8')
+    (base / 'tickets' / 'T-fenced-claim.md').write_text(
+        '```text\nThe build passed and the gate is clean.\n```\n', encoding='utf-8')
     (base / 'landing').mkdir()
     (base / 'landing' / 'index.html').write_text(SELFTEST_PAGE, encoding='utf-8')
     ticket_hits, _, _ = scan_file(base / 'tickets' / 'T-0001.md', root=base)
     secret_rules = sorted({code for _, code, _ in scan_file(base / 'tickets' / 'T-secret.md', root=base)[0]})
     claim_rules = sorted({code for _, code, _ in scan_file(base / 'tickets' / 'T-claim.md', root=base)[0]})
+    fenced_claim_rules = sorted({code for _, code, _ in scan_file(base / 'tickets' / 'T-fenced-claim.md', root=base)[0]})
     landing_rules = sorted({code for _, code, _ in scan_file(base / 'landing' / 'index.html')[0]})
     observed = {}
     for name, (_, expected) in cases.items():
@@ -1631,6 +1725,9 @@ def selftest():
     observed['tickets/T-claim.md'] = {
         'expected': ['record-claim-unsupported'], 'rules': claim_rules,
         'held': 'record-claim-unsupported' in claim_rules}
+    observed['tickets/T-fenced-claim.md'] = {
+        'expected': ['record-claim-unsupported'], 'rules': fenced_claim_rules,
+        'held': 'record-claim-unsupported' in fenced_claim_rules}
     observed['landing/index.html'] = {
         'expected': ['ui-budget'], 'rules': landing_rules,
         'held': any(rule == 'ui-budget' or rule.startswith('ui-budget ') for rule in landing_rules)}

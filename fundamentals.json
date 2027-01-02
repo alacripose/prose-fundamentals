@@ -41,6 +41,11 @@
       "loud_refusal": "prose-refused"
     },
     {
+      "id": "quote-surface",
+      "statement": "A quotation is evidence and stays verbatim with its source named. A marked, attributed quote is exempt from style rules; a missing marker or source refuses.",
+      "loud_refusal": "prose-refused"
+    },
+    {
       "id": "no-semicolon",
       "statement": "No semicolon joins two claims.",
       "loud_refusal": "prose-refused"
