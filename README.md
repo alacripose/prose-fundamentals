@@ -116,13 +116,25 @@ Example declaration:
 
 ## Fenced text
 
-Fenced prose is never code. The gate skips only a fenced code block, a command or a file listing. It scans, holds and counts every other fenced block exactly like body text.
+Fenced prose is never code. The gate skips only a fenced block that reads as code, a command or a file listing.
 
-Nothing may move prose into a fence to leave the count.
+A tag such as `sh` or `python` is not enough. One command word does not turn prose into code. The gate scans, holds and counts every other fenced block like body text.
+
+Record claim checks read fenced prose the same way. Nothing may move prose into a fence to leave the count.
+
+## Quote surface
+
+A quotation is evidence and stays verbatim, with its source named. A blockquote sits on the quote surface when the line above it is `<!-- quote: SOURCE -->`. The quote surface is exempt from the style rules.
+
+A blockquote without its marker is `quote-unmarked`. A marker without a source is `quote-unattributed`.
 
 ## Tests
 
-`python tools/family_prose_gate.py --selftest` runs the planted cases. It proves a ticket full of commands passes and a weak landing page fails. It proves a fenced sentence refuses and a fenced command does not.
+`python tools/family_prose_gate.py --selftest` runs the planted cases. It proves a ticket full of commands passes and a weak landing page fails.
+
+It proves a fenced sentence refuses and a fenced command does not. It proves a prose paragraph tagged `python` refuses. It proves one command word does not skip a prose block.
+
+It proves a record claim inside a fence counts. It proves a marked quote is exempt. It proves an unmarked quote refuses `quote-unmarked`, and a source-free quote refuses `quote-unattributed`.
 
 It also proves record secrets fail and count as held. It proves unsupported claims count and never hold. It proves a stale exemption fails.
 
