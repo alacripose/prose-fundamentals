@@ -456,20 +456,82 @@ def fence_command_line(line):
     return bool(re.match(r'^(?:git|make|cargo|go|npm|pnpm|python3?|bash|sh)\s+[a-z][\w-]*\s*$', line))
 
 
+FENCE_COMMENT = re.compile(r'^(?://|/\*|\*/|\*|#!|<!--)')
+FENCE_NUMBERED = re.compile(r'^\d+\s+\S')
+FENCE_STRONG_CODE = re.compile(r'[{}[\]=<>|\\]')
+FENCE_CALL = re.compile(r'[A-Za-z_][\w.]*\([^)]*\)\s*;?\s*$')
+FENCE_PROSE_END = re.compile(r'[.!?][)"\']?$')
+FENCE_PROSE_COMMON = frozenset({
+    'a', 'an', 'the', 'this', 'that', 'these', 'those', 'it', 'its', 'is',
+    'are', 'was', 'were', 'be', 'been', 'of', 'to', 'in', 'on', 'at', 'for',
+    'with', 'from', 'by', 'and', 'or', 'but', 'not', 'as', 'which', 'who',
+})
+FENCE_WORD = re.compile(r"[A-Za-z][A-Za-z'\u2019-]*")
+
+
+def fence_line_code(line):
+    """A line that carries code, comment, command or listing shape."""
+    stripped = line.strip()
+    if not stripped:
+        return False
+    if FENCE_COMMENT.match(stripped):
+        return True
+    if FENCE_CODE_HINT.search(stripped):
+        return True
+    if FENCE_LISTING.match(stripped):
+        return True
+    if stripped.startswith('$ ') or fence_command_line(stripped):
+        return True
+    if FENCE_NUMBERED.match(stripped):
+        return True
+    if FENCE_STRONG_CODE.search(stripped):
+        return True
+    return bool(FENCE_CALL.search(stripped))
+
+
+def fence_line_prose(line):
+    """A line that reads as an English prose sentence, not code or output."""
+    stripped = line.strip()
+    if not stripped or fence_line_code(stripped):
+        return False
+    words = FENCE_WORD.findall(stripped)
+    if len(words) < 3:
+        return False
+    if FENCE_PROSE_END.search(stripped):
+        return True
+    common = sum(1 for word in words if word.lower() in FENCE_PROSE_COMMON)
+    return common >= 2
+
+
 def fence_is_code(info, lines):
     """A fenced block is skipped only when it reads as code, command or listing.
 
-    The info string is a tag, not proof. A prose paragraph tagged `sh` or `python`
-    stays prose. One command word among prose lines does not make the block code.
+    The tag is evidence and is kept. A real language or command tag marks the
+    block as code, unless its content is prose-shaped. An untagged block that
+    opens with a command is a command and its output. A prose paragraph tagged
+    `sh` or `python` stays prose. One command word among prose lines does not
+    make the block code.
     """
-    del info
     nonblank = [line.strip() for line in lines if line.strip()]
     if not nonblank:
+        return True
+    tag = (info or '').strip().split()[0].lower() if (info or '').strip() else ''
+    if tag.startswith('{.'):
+        tag = tag[1:]
+    tag = tag.strip('{}')
+    code_shape = any(fence_line_code(line) for line in nonblank)
+    prose_shape = any(fence_line_prose(line) for line in nonblank) and not code_shape
+    if tag in FENCE_CODE_LANGS:
+        return False if prose_shape else True
+    first = nonblank[0]
+    if first.startswith('$ ') or fence_command_line(first):
         return True
     if all(FENCE_LISTING.match(line) for line in nonblank):
         return True
     if all(fence_command_line(line) for line in nonblank):
         return True
+    if prose_shape:
+        return False
     hints = sum(1 for line in nonblank if FENCE_CODE_HINT.search(line))
     if len(nonblank) == 1:
         return hints >= 1
@@ -1598,6 +1660,16 @@ def selftest():
                                    'no-semicolon'),
         'fenced-command.md': ('```sh\ngit status --short\n```\n', None),
         'fenced-command-plain.md': ('```\npython tools/prose_check.py --paths docs/readme.md\n```\n', None),
+        'fenced-c-code.md': ('```c\nexec(db, "UPDATE messages SET origin=\'harness\' WHERE role <> \'user\'; and more")\n         " \'%stopped the previous response%\'");\n```\n',
+                             None),
+        'fenced-c-comment.md': ('```c\n// The model\'s own view of itself: one name. Without this in the request the model invents a name of its own\n// (measured: it signed "Halvard" while every row said Buffy).\n```\n',
+                               None),
+        'fenced-untagged-command-output.md': ('```\n$ git log --oneline -S "DOES NOT MEAN TO IGNORE" -- AGENTS.md\ne6f8b5b FBDH-002: require the owner desk session and a signed collab origin\n$ git blame -L 1,10 --date=iso -- AGENTS.md\ne6f8b5be (alacripose 2026-12-08 20:56:48 -0700  4) **Work surface:** ... without the dev kit.\n```\n',
+                                              None),
+        'fenced-sh-script.md': ('```sh\nF:/Documents/deadlock-classic/.githooks/pre-commit\n 1  #!/bin/sh\n 2  set -e\n 3  python -m unittest discover -q\n 4  python tools/prose_gate.py\n 5  python tools/landing.py --check\n```\n',
+                                None),
+        'fenced-tagged-prose.md': ('```python\nThe server owns the event; the client owns nothing.\nThe second line stays prose too; and it refuses.\n```\n',
+                                   'no-semicolon'),
         'fixture.md': (fixture_block('This line carries a semicolon; and it says the plugin is seamless.'), None),
         'fixture-outside.md': (fixture_block('This line is clean.') + chr(10) +
                                'This line carries a semicolon; and it says the plugin is seamless.' + chr(10), 'no-semicolon'),

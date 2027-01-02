@@ -116,9 +116,13 @@ Example declaration:
 
 ## Fenced text
 
-Fenced prose is never code. The gate skips only a fenced block that reads as code, a command or a file listing.
+Fenced prose is never code. The gate keeps the info tag and uses it before any content guess.
 
-A tag such as `sh` or `python` is not enough. One command word does not turn prose into code. The gate scans, holds and counts every other fenced block like body text.
+A fence whose tag is a real language or command tag is code. The tags are `python`, `js`, `c`, `sh`, `json` and the rest of `FENCE_CODE_LANGS`. A tagged block whose content is prose-shaped stays prose.
+
+An untagged fence that opens with a command is a command and its output. A block of file listings or code shape is also code. One command word among prose lines does not make the block code.
+
+The gate scans, holds and counts every other fenced block like body text.
 
 Record claim checks read fenced prose the same way. Nothing may move prose into a fence to leave the count.
 
@@ -133,6 +137,8 @@ A blockquote without its marker is `quote-unmarked`. A marker without a source i
 `python tools/family_prose_gate.py --selftest` runs the planted cases. It proves a ticket full of commands passes and a weak landing page fails.
 
 It proves a fenced sentence refuses and a fenced command does not. It proves a prose paragraph tagged `python` refuses. It proves one command word does not skip a prose block.
+
+It proves four real code shapes hold no rules. One is a `c` block with no keyword. The others are a `c` comment block, an untagged command with output, and a tagged `sh` script.
 
 It proves a record claim inside a fence counts. It proves a marked quote is exempt. It proves an unmarked quote refuses `quote-unmarked`, and a source-free quote refuses `quote-unattributed`.
 
