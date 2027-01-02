@@ -57,32 +57,36 @@ A page is never a record, whatever directory holds it.
 ## Generated or pinned output
 
 Root `devkit/` paths and the root files `AGENTS.md` and `AGENTS-INDEX.md` have the role `generated`.
-Generated files count in `generated_files` and `generated_findings`.
-They do not enter held `prose_findings`.
+Generated files count in `generated_files` and `generated_findings`. They do not enter held `prose_findings`.
+
+Root `AGENTS.md` keeps its register digest self-check. A generated proof refuses with its finding code, such as `register-digest-mismatch`.
+
+A proof finding includes a stale or lost register digest, fixture digest or audit digest. Proof findings hold in `proof_findings` and show in `sample`.
+
 The generated role stops prose counting and stops no other check.
-Prose style findings on a generated file count in `generated_findings` and show in `generated_sample`.
-They never hold.
-Proof findings on a generated file hold in `proof_findings` and show in `sample`.
-A proof finding includes a stale or lost register digest, fixture digest or audit digest.
-Root `AGENTS.md` keeps its register digest self-check.
-A generated proof finding refuses with its finding code, such as `register-digest-mismatch`.
-A nested `devkit/` directory and a nested `AGENTS.md` stay on the prose surface.
-A `.html` or `.htm` page stays held as prose.
+
+Generated prose style findings count in `generated_findings` and show in `generated_sample`. They never hold.
+
+A nested `devkit/` directory and a nested `AGENTS.md` stay on the prose surface. A `.html` or `.htm` page stays held as prose.
 
 ## Record check
 
 A record is data, not prose. The prose style budgets do not apply to a record. The record check has two kinds:
 
 - `record-secret`: a secret pattern such as a private key, token, API key or password assignment. It holds and refuses in any role and in any file.
-- `record-claim-unsupported`: a claim word such as passed, verified, proven, held, matched or clean with no evidence beside it. Evidence means a digest, hash, exit code, path, commit, row id or backticked value. It also means an evidence word on the same line or the next non-empty line. It counts and never holds.
+- `record-claim-unsupported`: a claim word such as passed, verified, proven, held, matched or clean with no evidence beside it. Evidence means a digest, hash, exit code, path, commit, row id or backticked value. It also means an evidence word on the same line or the next non-empty line.
+- `record-claim-unsupported` counts and never holds.
 
 A clean record passes with zero findings. Result fields `record_files`, `generated_files`, `prose_files`, `exempt_files` and `exempt` show what the gate read.
 
-Record claim findings stay visible in `record_findings` and `record_sample`.
-They never inflate the held prose number. The held prose number is `prose_findings`.
+Record claim findings stay visible in `record_findings` and `record_sample`. They never inflate the held prose number. The held prose number is `prose_findings`.
+
 Secret findings stay in `secret_findings`. Proof findings stay in `proof_findings`.
-`held_findings` and `findings` total the held categories: `prose_findings`, `secret_findings` and `proof_findings`.
-Only held findings set `state` and `code`. A secret sets `code: record-secret`. Held prose sets `code: prose-refused`. A generated proof sets its finding code.
+
+`held_findings` and `findings` total the held categories: `prose_findings`, `secret_findings` and `proof_findings`. Only held findings set `state` and `code`.
+
+A secret sets `code: record-secret`. Held prose sets `code: prose-refused`. A generated proof sets its finding code.
+
 Every report prints held and counted numbers side by side: `held_findings`, `prose_findings`, `secret_findings`, `proof_findings`, `record_findings` and `generated_findings`.
 
 ## Recorded exemption
@@ -110,16 +114,27 @@ Example declaration:
 }
 ```
 
+## Fenced text
+
+Fenced prose is never code. The gate skips only a fenced code block, a command or a file listing. It scans, holds and counts every other fenced block exactly like body text.
+
+Nothing may move prose into a fence to leave the count.
+
 ## Tests
 
-`python tools/family_prose_gate.py --selftest` runs the planted cases. It proves a ticket full of commands passes and a weak landing page fails.
+`python tools/family_prose_gate.py --selftest` runs the planted cases. It proves a ticket full of commands passes and a weak landing page fails. It proves a fenced sentence refuses and a fenced command does not.
 
-It also proves record secrets fail and count as held, unsupported claims count and never hold, and a stale exemption fails.
-It proves a secret in a record file refuses `record-secret` and a secret in a generated file refuses `record-secret`.
-It proves root `AGENTS.md` keeps its register digest self-check and refuses `register-digest-mismatch` on a stale digest.
-It proves `probes/` files count as records and root generated style findings count without holding prose.
-It proves nested `devkit/` paths stay held as prose.
-It proves a root `devkit/` `.html` page stays held as prose and refuses `ui-budget`.
-It proves the single-file `scan` seam takes the project root and holds generated style findings out of its hits.
-It proves record directories use the project-relative path, so a parent folder named `probes` does not turn a document into a record.
+It also proves record secrets fail and count as held. It proves unsupported claims count and never hold. It proves a stale exemption fails.
+
+It proves a secret in a record file refuses `record-secret`. It proves a secret in a generated file refuses `record-secret`.
+
+It proves root `AGENTS.md` keeps its register digest self-check. It refuses `register-digest-mismatch` on a stale digest.
+
+It proves `probes/` files count as records. It proves root generated style findings count without holding prose.
+
+It proves nested `devkit/` paths stay held as prose. It proves a root `devkit/` `.html` page stays held as prose. It refuses `ui-budget`.
+
+It proves the single-file `scan` seam takes the project root. It holds generated style findings out of its hits.
+
+It proves record directories use the project-relative path. A parent folder named `probes` does not turn a document into a record.
 The existing planted prose cases must still hold.
