@@ -49,10 +49,18 @@ The existing prose rules and findings for those files do not change.
 
 The gate treats these files as records:
 
-- Files under `tickets/`, `journals/`, `logs/` and `evidence/` directories.
+- Files under `tickets/`, `journals/`, `logs/`, `evidence/` and `probes/` directories.
 - Command output files ending in `.out`, `.out.txt`, `.ocr.txt`, `.session.txt`, `.line.txt`, `.log`, `.jsonl` and `.claim`.
 
 A page is never a record, whatever directory holds it.
+
+## Generated or pinned output
+
+Root `devkit/` paths and the root files `AGENTS.md` and `AGENTS-INDEX.md` have the role `generated`.
+Generated files count in `generated_files` and `generated_findings`.
+They return no findings and do not enter held `prose_findings`.
+A nested `devkit/` directory and a nested `AGENTS.md` stay on the prose surface.
+A `.html` or `.htm` page stays held as prose.
 
 ## Record check
 
@@ -61,7 +69,12 @@ A record is data, not prose. The prose style budgets do not apply to a record. T
 - `record-secret`: a secret pattern such as a private key, token, API key or password assignment.
 - `record-claim-unsupported`: a claim word such as passed, verified, proven, held, matched or clean with no evidence beside it. Evidence means a digest, hash, exit code, path, commit, row id or backticked value. It also means an evidence word on the same line or the next non-empty line.
 
-A clean record passes with zero findings. Result fields `record_files`, `prose_files`, `exempt_files` and `exempt` show what the gate read.
+A clean record passes with zero findings. Result fields `record_files`, `generated_files`, `prose_files`, `exempt_files` and `exempt` show what the gate read.
+
+Record findings stay visible in `record_findings` and `record_sample`.
+They never inflate the held prose number. The held prose number is `prose_findings`, also reported as `findings`.
+Only held `prose_findings` sets `state` and `code`.
+Every report prints held prose findings and counted record and generated findings.
 
 ## Recorded exemption
 
@@ -92,4 +105,7 @@ Example declaration:
 
 `python tools/family_prose_gate.py --selftest` runs the planted cases. It proves a ticket full of commands passes and a weak landing page fails.
 
-It also proves record secrets fail, unsupported claims fail and a stale exemption fails. The existing planted prose cases must still hold.
+It also proves record secrets fail, unsupported claims fail and a stale exemption fails.
+It proves `probes/` files count as records and root generated files count without holding prose.
+It proves nested `devkit/` paths stay held as prose.
+The existing planted prose cases must still hold.

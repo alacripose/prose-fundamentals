@@ -123,7 +123,17 @@
     },
     {
       "id": "record-scope",
-      "statement": "Records are checked as records, and prose pages keep the prose rules unchanged.",
+      "statement": "Records and probes are checked as records, and prose pages keep the prose rules unchanged.",
+      "loud_refusal": "prose-refused"
+    },
+    {
+      "id": "generated-scope",
+      "statement": "Root devkit paths, AGENTS.md and AGENTS-INDEX.md are generated output counted beside held prose findings.",
+      "loud_refusal": "prose-refused"
+    },
+    {
+      "id": "role-tally",
+      "statement": "Only reader-facing prose findings set gate refusal; record and generated findings stay visible as separate tallies.",
       "loud_refusal": "prose-refused"
     },
     {

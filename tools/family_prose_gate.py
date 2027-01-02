@@ -644,21 +644,34 @@ def evidence_surface(path):
 
 # The scope rule in code. Prose pages stay prose; named record paths and command
 # output files get the record check. A page is never a record.
-RECORD_DIRS = frozenset({'tickets', 'journals', 'logs', 'evidence'})
+RECORD_DIRS = frozenset({'tickets', 'journals', 'logs', 'evidence', 'probes'})
+GENERATED_ROOT_FILES = frozenset({'AGENTS.md', 'AGENTS-INDEX.md'})
 RECORD_SUFFIXES = ('.out.txt', '.ocr.txt', '.session.txt', '.line.txt',
                    '.out', '.log', '.jsonl', '.claim')
 
 
-def file_role(path):
-    """Return 'record' for a record file, otherwise 'prose'.
+def project_relative(path, root=None):
+    if root is None:
+        return None
+    try:
+        return pathlib.Path(path).resolve().relative_to(pathlib.Path(root).resolve()).as_posix()
+    except ValueError:
+        return None
 
-    The scope rule is explicit: landing, build, status, FAQ, README, posts and docs
-    stay on the prose surface. Tickets, journals, logs, evidence and command output
-    are records. A page is never a record, whatever directory holds it.
+
+def file_role(path, root=None):
+    """Return 'generated', 'record' or 'prose'.
+
+    A page is never a record. Root devkit/ paths and root AGENTS.md and
+    AGENTS-INDEX.md are generated or pinned. Tickets, journals, logs, evidence and
+    probes, plus command output files, are records. Other documents stay prose.
     """
     suffix = path.suffix.lower()
     if suffix in ('.html', '.htm'):
         return 'prose'
+    relative = project_relative(path, root)
+    if relative is not None and (relative in GENERATED_ROOT_FILES or relative.startswith('devkit/')):
+        return 'generated'
     if {part.lower() for part in path.parts} & RECORD_DIRS:
         return 'record'
     if path.name.lower().endswith(RECORD_SUFFIXES):
@@ -666,14 +679,14 @@ def file_role(path):
     return 'prose'
 
 
-def prose_surface(path):
+def prose_surface(path, root=None):
     """Where prose lives: documents, drawn pages, and declared copy files.
 
     A string literal in test code or an identifier table is not prose, so the
     gate never reads it.  Reading every literal is what turned a rule set into a
     noise machine, and it also made a pass over 55 projects take minutes.
     """
-    if evidence_surface(path) or file_role(path) == 'record':
+    if evidence_surface(path) or file_role(path, root) != 'prose':
         return False
     suffix = path.suffix.lower()
     if suffix in ('.md', '.txt') or suffix in ('.html', '.htm'):
@@ -904,18 +917,21 @@ def write_exemption(root, relative, reason):
     return entry, None
 
 
-def scan_file(path, asked=None, has_register=None):
+def scan_file(path, asked=None, has_register=None, root=None):
     """Return the findings, the drawn copy strings, and the prose strings read.
 
     The floor is applied to prose strings, not to drawn copy.  A project whose
     prose is documents has no labels at all, and calling that a blinded extractor
     was the gate's own error, not the project's.
     """
-    if file_role(path) == 'record' or evidence_surface(path):
+    role = file_role(path, root)
+    if role == 'generated':
+        return [], 0, 0
+    if role == 'record' or evidence_surface(path):
         return record_findings(path), 0, 0
     if asked is None and has_register is None:
         asked, has_register = _REQUESTS_CONTEXT if _REQUESTS_CONTEXT is not None else ([], False)
-    if not prose_surface(path):
+    if not prose_surface(path, root):
         return [], 0, 0
     items = extract(path)
     drawn = drawn_surface(path)
@@ -1061,43 +1077,35 @@ def project_files(root, tracked_only=True):
 
 def scan_project(root, floor=1, tracked_only=True):
     root = pathlib.Path(root)
+    def empty(state, code, detail=None):
+        row = {'root': str(root), 'state': state, 'code': code,
+               'files': 0, 'prose_files': 0, 'prose_strings': 0,
+               'record_files': 0, 'generated_files': 0,
+               'evidence_files': 0, 'exempt_files': 0, 'exempt': [],
+               'copy_strings': 0, 'floor': floor, 'findings': 0,
+               'prose_findings': 0, 'record_findings': 0,
+               'generated_findings': 0, 'sample': [], 'record_sample': [],
+               'capped': False, 'skipped_large': 0,
+               'captured_files': 0, 'captured': []}
+        if detail is not None:
+            row['detail'] = detail
+        return row
     if not root.is_dir():
-        return {'root': str(root), 'state': 'project-unreached', 'code': 'project-unreached',
-                'files': 0, 'prose_files': 0, 'prose_strings': 0, 'record_files': 0,
-                'evidence_files': 0, 'exempt_files': 0, 'exempt': [],
-                'copy_strings': 0, 'findings': 0, 'sample': []}
+        return empty('project-unreached', 'project-unreached')
     captured, capture_error = captured_declaration(root)
     if capture_error:
-        return {'root': str(root), 'state': 'refused', 'code': capture_error['code'],
-                'detail': capture_error['detail'], 'files': 0, 'prose_files': 0,
-                'prose_strings': 0, 'record_files': 0, 'evidence_files': 0,
-                'exempt_files': 0, 'exempt': [], 'copy_strings': 0, 'floor': floor,
-                'findings': 0, 'sample': [], 'capped': False, 'skipped_large': 0,
-                'captured_files': 0, 'captured': []}
+        return empty('refused', capture_error['code'], capture_error['detail'])
     exempt_entries, exempt_error = read_exemptions(root)
     if exempt_error:
-        return {'root': str(root), 'state': 'refused', 'code': exempt_error['code'],
-                'detail': exempt_error.get('detail', ''), 'files': 0, 'prose_files': 0,
-                'prose_strings': 0, 'record_files': 0, 'evidence_files': 0,
-                'exempt_files': 0, 'exempt': [], 'copy_strings': 0, 'floor': floor,
-                'findings': 0, 'sample': [], 'capped': False, 'skipped_large': 0,
-                'captured_files': 0, 'captured': []}
+        return empty('refused', exempt_error['code'], exempt_error.get('detail', ''))
     for rel, entry in sorted(exempt_entries.items()):
         target = root / rel
         if not target.is_file():
-            return {'root': str(root), 'state': 'refused', 'code': 'exempt-file-missing',
-                    'detail': rel, 'files': 0, 'prose_files': 0, 'prose_strings': 0,
-                    'record_files': 0, 'evidence_files': 0, 'exempt_files': 0, 'exempt': [],
-                    'copy_strings': 0, 'floor': floor, 'findings': 0, 'sample': [],
-                    'capped': False, 'skipped_large': 0, 'captured_files': 0, 'captured': []}
+            return empty('refused', 'exempt-file-missing', rel)
         actual = file_blake3(target)
         if actual != entry['digest']:
-            return {'root': str(root), 'state': 'refused', 'code': 'exempt-digest-mismatch',
-                    'detail': 'stated %s, computed %s for %s' % (entry['digest'], actual, rel),
-                    'files': 0, 'prose_files': 0, 'prose_strings': 0,
-                    'record_files': 0, 'evidence_files': 0, 'exempt_files': 0, 'exempt': [],
-                    'copy_strings': 0, 'floor': floor, 'findings': 0, 'sample': [],
-                    'capped': False, 'skipped_large': 0, 'captured_files': 0, 'captured': []}
+            return empty('refused', 'exempt-digest-mismatch',
+                         'stated %s, computed %s for %s' % (entry['digest'], actual, rel))
     asked, register_path = request_register(root)
     has_register = register_path is not None
     global _REQUESTS_CONTEXT
@@ -1105,13 +1113,17 @@ def scan_project(root, floor=1, tracked_only=True):
     files = 0
     prose_files = 0
     record_files = 0
+    generated_files = 0
     evidence_files = 0
     copy_strings = 0
     prose_strings = 0
     total = 0
+    record_total = 0
+    generated_total = 0
     capped = False
     skipped_large = 0
     sample = []
+    record_sample = []
     captured_out = []
     exempt_out = []
     for path in project_files(root, tracked_only):
@@ -1132,56 +1144,80 @@ def scan_project(root, floor=1, tracked_only=True):
         if relative in captured:
             captured_out.append(relative)
             continue
-        if file_role(path) == 'record' or evidence_surface(path):
+        role = file_role(path, root)
+        if evidence_surface(path) and role != 'generated':
+            role = 'record'
+        if role == 'record':
             record_files += 1
-        elif prose_surface(path):
+        elif role == 'generated':
+            generated_files += 1
+        elif prose_surface(path, root):
             prose_files += 1
         if evidence_surface(path):
             evidence_files += 1
-        found, counted, read = scan_file(path)
+        found, counted, read = scan_file(path, root=root)
         copy_strings += counted
         prose_strings += read
-        total += len(found)
+        if role == 'record':
+            record_total += len(found)
+        elif role == 'generated':
+            generated_total += len(found)
+        else:
+            total += len(found)
         for number, code, detail in found[:6]:
-            if len(sample) < 40:
-                sample.append({'file': relative,
-                               'line': number, 'code': code, 'detail': detail})
-    if prose_files == 0 and record_files == 0 and not exempt_out:
+            row = {'file': relative, 'line': number, 'code': code, 'detail': detail}
+            if role == 'record':
+                if len(record_sample) < 40:
+                    record_sample.append(row)
+            elif role != 'generated' and len(sample) < 40:
+                sample.append(row)
+    if prose_files == 0 and record_files == 0 and generated_files == 0 and not exempt_out:
         return {'root': str(root), 'state': 'no-prose', 'code': 'no-prose-surface',
                 'partial': capped or skipped_large > 0,
-                'files': files, 'prose_files': 0, 'prose_strings': 0, 'record_files': 0,
+                'files': files, 'prose_files': 0, 'prose_strings': 0,
+                'record_files': record_files, 'generated_files': generated_files,
                 'evidence_files': evidence_files,
                 'exempt_files': len(exempt_out), 'exempt': exempt_out,
                 'copy_strings': 0, 'floor': floor,
-                'findings': 0, 'sample': [], 'capped': capped,
+                'findings': 0, 'prose_findings': 0, 'record_findings': record_total,
+                'generated_findings': generated_total,
+                'sample': [], 'record_sample': record_sample, 'capped': capped,
                 'skipped_large': skipped_large,
                 'captured_files': len(captured_out), 'captured': sorted(captured_out)}
     partial = capped or skipped_large > 0
     if not has_register and prose_files > 0:
         return {'root': str(root), 'state': 'refused', 'code': 'copy-register-absent',
                 'prose_files': prose_files, 'prose_strings': prose_strings,
-                'record_files': record_files, 'evidence_files': evidence_files,
+                'record_files': record_files, 'generated_files': generated_files,
+                'evidence_files': evidence_files,
                 'exempt_files': len(exempt_out), 'exempt': exempt_out, 'partial': partial,
                 'files': files, 'copy_strings': copy_strings, 'floor': floor,
-                'findings': total, 'sample': sample, 'capped': capped,
+                'findings': total, 'prose_findings': total, 'record_findings': record_total,
+                'generated_findings': generated_total,
+                'sample': sample, 'record_sample': record_sample, 'capped': capped,
                 'skipped_large': skipped_large,
                 'captured_files': len(captured_out), 'captured': sorted(captured_out)}
     if prose_files > 0 and prose_strings < floor:
         return {'root': str(root), 'state': 'refused', 'code': 'gate-blinded',
                 'prose_files': prose_files, 'prose_strings': prose_strings,
-                'record_files': record_files, 'evidence_files': evidence_files,
+                'record_files': record_files, 'generated_files': generated_files,
+                'evidence_files': evidence_files,
                 'exempt_files': len(exempt_out), 'exempt': exempt_out, 'partial': partial,
                 'files': files, 'copy_strings': copy_strings, 'floor': floor,
-                'findings': total, 'sample': sample, 'capped': capped,
+                'findings': total, 'prose_findings': total, 'record_findings': record_total,
+                'generated_findings': generated_total,
+                'sample': sample, 'record_sample': record_sample, 'capped': capped,
                 'skipped_large': skipped_large,
                 'captured_files': len(captured_out), 'captured': sorted(captured_out)}
     return {'root': str(root), 'state': 'pass' if total == 0 else 'refused',
             'code': '' if total == 0 else 'prose-refused', 'prose_files': prose_files,
             'prose_strings': prose_strings, 'record_files': record_files,
-            'evidence_files': evidence_files, 'exempt_files': len(exempt_out),
-            'exempt': exempt_out, 'partial': partial,
+            'generated_files': generated_files, 'evidence_files': evidence_files,
+            'exempt_files': len(exempt_out), 'exempt': exempt_out, 'partial': partial,
             'files': files, 'copy_strings': copy_strings, 'floor': floor,
-            'findings': total, 'sample': sample, 'capped': capped,
+            'findings': total, 'prose_findings': total, 'record_findings': record_total,
+            'generated_findings': generated_total,
+            'sample': sample, 'record_sample': record_sample, 'capped': capped,
             'skipped_large': skipped_large,
             'captured_files': len(captured_out), 'captured': sorted(captured_out)}
 
@@ -1440,7 +1476,7 @@ def selftest():
     (failing_root / 'docs').mkdir(parents=True)
     (failing_root / 'prose-requests.json').write_text(json.dumps({'requests': []}), encoding='utf-8')
     (failing_root / 'docs' / 'clean.md').write_text('A clean sentence sits here.' + chr(10), encoding='utf-8')
-    (failing_root / 'probes' / 'leak.txt').write_bytes(captured_text.encode('utf-8'))
+    (failing_root / 'docs' / 'leak.txt').write_bytes(captured_text.encode('utf-8'))
     invalid_root = base / 'bad-declaration-project'
     (invalid_root / 'docs').mkdir(parents=True)
     (invalid_root / 'prose-requests.json').write_text(json.dumps({'requests': []}), encoding='utf-8')
@@ -1515,6 +1551,24 @@ def selftest():
     (ticket_only / 'tickets' / 'T-0001.md').write_text(ticket_record, encoding='utf-8')
     (ticket_only / 'prose-requests.json').write_text(json.dumps({'requests': []}), encoding='utf-8')
     ticket_only_scan = scan_project(ticket_only, 1, tracked_only=False)
+    # Roles: probes are records, root generated files are counted, nested paths stay held prose.
+    roles_root = base / 'roles-project'
+    (roles_root / 'probes').mkdir(parents=True)
+    (roles_root / 'devkit').mkdir(parents=True)
+    (roles_root / 'README.md').write_text('A clean sentence sits here.' + chr(10), encoding='utf-8')
+    (roles_root / 'prose-requests.json').write_text(json.dumps({'requests': []}), encoding='utf-8')
+    (roles_root / 'probes' / 'note.md').write_text(SELFTEST_DOC + chr(10), encoding='utf-8')
+    (roles_root / 'probes' / 'claim.md').write_text('The build passed.' + chr(10), encoding='utf-8')
+    (roles_root / 'devkit' / 'README.md').write_text(SELFTEST_DOC + chr(10), encoding='utf-8')
+    (roles_root / 'AGENTS.md').write_text(SELFTEST_DOC + chr(10), encoding='utf-8')
+    (roles_root / 'AGENTS-INDEX.md').write_text(SELFTEST_DOC + chr(10), encoding='utf-8')
+    roles_scan = scan_project(roles_root, 1, tracked_only=False)
+    nested_root = base / 'nested-project'
+    (nested_root / 'docs' / 'devkit').mkdir(parents=True)
+    (nested_root / 'README.md').write_text('A clean sentence sits here.' + chr(10), encoding='utf-8')
+    (nested_root / 'prose-requests.json').write_text(json.dumps({'requests': []}), encoding='utf-8')
+    (nested_root / 'docs' / 'devkit' / 'README.md').write_text(SELFTEST_DOC + chr(10), encoding='utf-8')
+    nested_scan = scan_project(nested_root, 1, tracked_only=False)
     # One named, recorded exemption: visible reason and digest, stale digest refuses.
     exempt_root = base / 'exempt-project'
     (exempt_root / 'landing').mkdir(parents=True)
@@ -1545,6 +1599,25 @@ def selftest():
     bad_rules = sorted({code for _, code, _ in bad_hits})
     observed['bad/AGENTS.md'] = {'expected': ['register-digest-mismatch'], 'rules': bad_rules,
                                  'held': any(rule == 'register-digest-mismatch' for rule in bad_rules)}
+    observed['roles/probes-record'] = {
+        'expected': ['record'], 'rules': [roles_scan.get('state'), roles_scan.get('code')],
+        'held': (roles_scan.get('state') == 'pass' and roles_scan.get('code') == ''
+                 and roles_scan.get('prose_findings') == 0 and roles_scan.get('findings') == 0
+                 and roles_scan.get('record_findings') == 1
+                 and roles_scan.get('record_files') == 2
+                 and roles_scan.get('sample') == []
+                 and (roles_scan.get('record_sample') or [{}])[0].get('code') == 'record-claim-unsupported')}
+    observed['roles/generated-counted'] = {
+        'expected': ['generated'], 'rules': [roles_scan.get('state')],
+        'held': (roles_scan.get('generated_files') == 3
+                 and roles_scan.get('generated_findings') == 0
+                 and roles_scan.get('prose_findings') == 0)}
+    observed['roles/nested-devkit-held'] = {
+        'expected': ['prose-refused'], 'rules': [nested_scan.get('code')],
+        'held': (nested_scan.get('state') == 'refused'
+                 and nested_scan.get('code') == 'prose-refused'
+                 and nested_scan.get('generated_files') == 0
+                 and nested_scan.get('prose_findings', 0) > 0)}
     unasked_page = scan_project(unasked_root, 1, tracked_only=False)
     unasked_rules = sorted({row['code'] for row in unasked_page.get('sample', [])})
     observed['unasked-for'] = {'expected': ['unasked-for'], 'rules': unasked_rules,
@@ -1621,6 +1694,11 @@ def selftest():
                        and page.get('evidence_files') == 7 and page['state'] == 'refused'
                        and record_scan.get('state') == 'pass' and record_scan.get('findings') == 0
                        and record_scan.get('record_files') == 1 and record_scan.get('prose_files') == 1
+                       and record_scan.get('record_findings') == 0
+                       and roles_scan.get('prose_findings') == 0
+                       and roles_scan.get('record_findings') == 1
+                       and roles_scan.get('generated_files') == 3
+                       and nested_scan.get('prose_findings', 0) > 0
                        and ticket_only_scan.get('state') == 'pass'
                        and ticket_only_scan.get('record_files') == 1
                        and rewritten['changed'] and chr(8212) not in rewritten['after']
@@ -1632,8 +1710,20 @@ def selftest():
             'evidence_files': page.get('evidence_files'),
             'record_scan': {'state': record_scan.get('state'),
                             'findings': record_scan.get('findings'),
+                            'prose_findings': record_scan.get('prose_findings'),
+                            'record_findings': record_scan.get('record_findings'),
+                            'generated_findings': record_scan.get('generated_findings'),
                             'record_files': record_scan.get('record_files'),
+                            'generated_files': record_scan.get('generated_files'),
                             'prose_files': record_scan.get('prose_files')},
+            'roles': {'state': roles_scan.get('state'),
+                      'prose_findings': roles_scan.get('prose_findings'),
+                      'record_findings': roles_scan.get('record_findings'),
+                      'generated_findings': roles_scan.get('generated_findings'),
+                      'record_files': roles_scan.get('record_files'),
+                      'generated_files': roles_scan.get('generated_files'),
+                      'nested_state': nested_scan.get('state'),
+                      'nested_prose_findings': nested_scan.get('prose_findings')},
             'ticket_only': {'state': ticket_only_scan.get('state'),
                             'findings': ticket_only_scan.get('findings'),
                             'record_files': ticket_only_scan.get('record_files')},
