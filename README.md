@@ -119,4 +119,7 @@ It proves a secret in a record file refuses `record-secret` and a secret in a ge
 It proves root `AGENTS.md` keeps its register digest self-check and refuses `register-digest-mismatch` on a stale digest.
 It proves `probes/` files count as records and root generated style findings count without holding prose.
 It proves nested `devkit/` paths stay held as prose.
+It proves a root `devkit/` `.html` page stays held as prose and refuses `ui-budget`.
+It proves the single-file `scan` seam takes the project root and holds generated style findings out of its hits.
+It proves record directories use the project-relative path, so a parent folder named `probes` does not turn a document into a record.
 The existing planted prose cases must still hold.
