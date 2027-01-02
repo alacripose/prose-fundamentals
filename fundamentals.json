@@ -37,7 +37,7 @@
     },
     {
       "id": "fenced-prose",
-      "statement": "A fenced block is skipped only when it is code, a command or a file listing. Fenced prose is scanned and held like body text.",
+      "statement": "A fenced block is skipped only when it is code, a command or a file listing. The info tag is kept and used first: a real language or command tag is code, unless the content is prose-shaped. An untagged command plus its output is code. Fenced prose is scanned and held like body text.",
       "loud_refusal": "prose-refused"
     },
     {
