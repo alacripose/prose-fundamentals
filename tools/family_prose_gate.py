@@ -425,6 +425,45 @@ def canon_ranges(text):
     return ranges
 
 
+FENCE_CODE_LANGS = frozenset({
+    'python', 'py', 'js', 'javascript', 'ts', 'typescript', 'c', 'cpp', 'h',
+    'rs', 'rust', 'go', 'sh', 'bash', 'shell', 'console', 'json', 'yaml',
+    'yml', 'html', 'htm', 'css', 'sql', 'toml', 'xml', 'diff', 'patch', 'ini',
+    'powershell', 'ps1',
+})
+FENCE_COMMAND = re.compile(
+    r'^(?:\$ |(?:git|python|python3|node|npm|pnpm|curl|wget|ssh|wsl(?:\.exe)?|'
+    r'bash|sh|rg|awk|find|make|cargo|go|rustc|devkit-example(?:\.exe)?|'
+    r'cua-gater(?:\.exe)?)\b)')
+FENCE_LISTING = re.compile(
+    r'^(?:M\s+|\?\?\s+|PRESENT\s+|[A-Za-z]:[\\/]|/(?:home|root|srv|tmp)/|'
+    r'<[^>]+>/|(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+(?:\s|$)|'
+    r'[A-Za-z0-9_.-]+\.(?:md|json|log|txt|py|sh|js|ts|rs|exe|jsonl|tsv|out)\b)')
+FENCE_CODE_HINT = re.compile(
+    r'(?:=>|^[{}]$|[{}]\s*$|\bstd::|#!/|^\s*#include\b|'
+    r'\b(?:def|class|return|import|from|const|let|var|function|if|for|while|switch|case)\b.*[({:])')
+
+
+def fence_is_code(info, lines):
+    """A fenced block is skipped only when it is code, a command or a listing.
+
+    The info string alone is not enough: a sentence in a ```text block is prose.
+    Plain commands and path listings also count as code-shaped data.
+    """
+    tag = info.strip().lower().split()[0] if info.strip() else ''
+    if tag in FENCE_CODE_LANGS:
+        return True
+    nonblank = [line.strip() for line in lines if line.strip()]
+    if not nonblank:
+        return True
+    if any(FENCE_COMMAND.match(line) for line in nonblank[:3]):
+        return True
+    if all(FENCE_LISTING.match(line) for line in nonblank):
+        return True
+    hints = sum(1 for line in nonblank if FENCE_CODE_HINT.search(line))
+    return hints >= max(2, len(nonblank) // 2)
+
+
 def markdown_lines(path):
     """Prose paragraphs, with hard wraps joined and structure markers stripped.
 
@@ -436,8 +475,11 @@ def markdown_lines(path):
     canonical record. Both are skipped when their markers close and their digest
     line is present; the fixture digest is recomputed in scan_file. Text outside
     the markers is scored normally.
+
+    A fenced block is skipped only when it is code. Fenced sentences are prose
+    and are counted and held exactly like body text.
     """
-    out, block, start, fenced, fixture, audit, in_item = [], [], 0, False, False, False, False
+    out, block, start, fixture, audit, in_item = [], [], 0, False, False, False
 
     def flush():
         nonlocal in_item
@@ -448,70 +490,84 @@ def markdown_lines(path):
             block.clear()
         in_item = False
 
-    for number, raw in enumerate(path.read_text(encoding='utf-8', errors='replace').splitlines(), 1):
+    def feed(number, raw):
+        nonlocal start, fixture, audit, in_item
         line = raw.strip()
-        if line.startswith('```'):
-            fenced = not fenced
-            flush()
-            continue
-        if fenced:
-            continue
         if not line:
             # A blank line ends a paragraph. Without this flush the gate joined every
             # line of a document into one paragraph, so a real paragraph break was
             # invisible to the paragraph budget.
             flush()
-            continue
+            return
         if line.startswith('>'):
-            # A quoted line is canon when its whole register digest reproduces. The owner's
-            # words are evidence and are not edited to fit a budget (line 410). The
-            # register is skipped; text outside a valid AGENTS.md register is scored.
             line = line.lstrip('>').strip()
             if not line:
                 flush()
-                continue
+                return
         if line.startswith(FIXTURE_BEGIN):
             flush()
             fixture = True
-            continue
+            return
         if line.startswith(AUDIT_BEGIN):
             flush()
             audit = True
-            continue
+            return
         if line.startswith(FIXTURE_END):
             flush()
             fixture = False
-            continue
+            return
         if line.startswith(AUDIT_END):
             flush()
             audit = False
-            continue
+            return
         if fixture or audit:
-            continue
+            return
         if line.startswith('|'):
             flush()
             for cell in line.strip('|').split('|'):
                 cell = cell.strip()
                 if cell and set(cell) - set('-: '):
                     out.append((number, cell, False))
-            continue
+            return
         heading = re.match(r'^#{1,6}\s+(.*)$', line)
         if heading:
             flush()
             out.append((number, heading.group(1).strip(), False))
-            continue
+            return
         item = re.match(r'^(?:[-*+]|\d+[.)])\s+(.*)$', line)
         if item:
             flush()
             block.append(item.group(1).strip())
             start = number
             in_item = True
-            continue
+            return
         cleaned = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', line)
         cleaned = cleaned.replace('**', '').replace('__', '')
         if not in_item and not block:
             start = number
         block.append(cleaned)
+
+    lines = path.read_text(encoding='utf-8', errors='replace').splitlines()
+    index = 0
+    while index < len(lines):
+        number = index + 1
+        line = lines[index].strip()
+        if line.startswith('```'):
+            flush()
+            info = line[3:].strip()
+            body = []
+            index += 1
+            while index < len(lines) and not lines[index].strip().startswith('```'):
+                body.append((index + 1, lines[index]))
+                index += 1
+            if index < len(lines):
+                index += 1
+            if not fence_is_code(info, [raw for _, raw in body]):
+                for block_number, block_line in body:
+                    feed(block_number, block_line)
+            continue
+        feed(number, lines[index])
+        index += 1
     flush()
     return out
 
@@ -1447,6 +1503,10 @@ def selftest():
                      'no-semicolon'),
         'quote.md': ('> This quoted line carries a semicolon; and it says the plugin is seamless.\n',
                      'no-semicolon'),
+        'fenced-sentence.md': ('```text\nThe server owns the event; the client owns nothing.\n```\n',
+                               'no-semicolon'),
+        'fenced-command.md': ('```sh\ngit status --short\n```\n', None),
+        'fenced-command-plain.md': ('```\npython tools/prose_check.py --paths docs/readme.md\n```\n', None),
         'fixture.md': (fixture_block('This line carries a semicolon; and it says the plugin is seamless.'), None),
         'fixture-outside.md': (fixture_block('This line is clean.') + chr(10) +
                                'This line carries a semicolon; and it says the plugin is seamless.' + chr(10), 'no-semicolon'),
