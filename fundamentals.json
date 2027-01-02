@@ -123,18 +123,28 @@
     },
     {
       "id": "record-scope",
-      "statement": "Records are checked as records, and prose pages keep the prose rules unchanged.",
+      "statement": "Records and probes are checked as records, and prose pages keep the prose rules unchanged.",
+      "loud_refusal": "prose-refused"
+    },
+    {
+      "id": "generated-scope",
+      "statement": "Root devkit paths, AGENTS.md and AGENTS-INDEX.md are generated output: their prose style findings count beside held prose findings, and their proof checks still hold.",
+      "loud_refusal": "register-digest-mismatch"
+    },
+    {
+      "id": "role-tally",
+      "statement": "Held prose, secret and proof findings set gate refusal. Record claims and generated prose style findings stay visible as counted tallies.",
       "loud_refusal": "prose-refused"
     },
     {
       "id": "record-secret",
-      "statement": "A record never carries a secret pattern.",
+      "statement": "A secret pattern holds and refuses in any role and in any file.",
       "loud_refusal": "record-secret"
     },
     {
       "id": "record-claim-unsupported",
-      "statement": "A claim in a record stands beside its evidence.",
-      "loud_refusal": "record-claim-unsupported"
+      "statement": "A claim in a record stands beside its evidence. It counts in record_findings and never holds.",
+      "loud_refusal": ""
     },
     {
       "id": "recorded-exemption",
